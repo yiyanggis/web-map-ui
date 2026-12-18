@@ -1,6 +1,8 @@
+import { useTranslation } from "../i18n.js";
 import "../styles/footer.css";
 
 export default function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className="page-footer">
       <svg className="footer-wave" viewBox="0 0 1200 42" preserveAspectRatio="none" aria-hidden="true">
@@ -9,25 +11,25 @@ export default function Footer() {
       </svg>
       <div className="footer-grid">
         <section>
-          <h2>About</h2>
-          <p>[About Map Games]</p>
+          <h2>{t("About")}</h2>
+          <p>{t("[About Map Games]")}</p>
         </section>
         <section>
-          <h2>Resources</h2>
-          <p>[Resource links]</p>
+          <h2>{t("Resources")}</h2>
+          <p>{t("[Resource links]")}</p>
         </section>
         <section>
-          <h2>Contact</h2>
-          <p>[Contact information]</p>
+          <h2>{t("Contact")}</h2>
+          <p>{t("[Contact information]")}</p>
         </section>
         <section>
-          <h2>Legal</h2>
-          <p>[Legal information]</p>
+          <h2>{t("Legal")}</h2>
+          <p>{t("[Legal information]")}</p>
         </section>
       </div>
       <div className="footer-bottom">
-        <span>&copy; {new Date().getFullYear()} Map Games</span>
-        <a href="#root">Back to top <span aria-hidden="true">&uarr;</span></a>
+        <span>&copy; {new Date().getFullYear()} {t("Map Games")}</span>
+        <a href="#root">{t("Back to top")} <span aria-hidden="true">&uarr;</span></a>
       </div>
     </footer>
   );

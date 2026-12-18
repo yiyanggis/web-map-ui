@@ -1,3 +1,4 @@
+import { useTranslation } from "../i18n.js";
 import { useEffect, useRef, useState } from "react";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import "../styles/account.css";
@@ -18,6 +19,7 @@ async function request(endpoint, body) {
 }
 
 export default function Account() {
+  const { t, i18n } = useTranslation();
   const dialog = useRef(null);
   const [user, setUser] = useState(null);
   const [mode, setMode] = useState("login");
@@ -61,7 +63,7 @@ export default function Account() {
       setUser(data.user ?? null);
       dialog.current.close();
     } catch (e) {
-      setError(e.message);
+      setError(e instanceof TypeError ? "Request failed" : e.message);
     } finally {
       setBusy(false);
     }
@@ -77,16 +79,16 @@ export default function Account() {
   return (
     <div className="account">
       <button onClick={showAccount} disabled={busy} aria-haspopup="dialog">
-        {user ? user.name : "Log in"}
+        {user ? user.name : t("Log in")}
       </button>
       <dialog ref={dialog} aria-labelledby="account-title" onClose={reset}>
-        <button className="quiet close" aria-label="Close" onClick={() => dialog.current.close()}>&times;</button>
-        <h2 id="account-title">{user ? "My account" : registration ? "Create account" : "Log in"}</h2>
+        <button className="quiet close" aria-label={t("Close")} onClick={() => dialog.current.close()}>&times;</button>
+        <h2 id="account-title">{t(user ? "My account" : registration ? "Create account" : "Log in")}</h2>
         {user ? (
           <>
             <strong>{user.name}</strong>
             <p>{user.email}</p>
-            <button disabled={busy} onClick={() => submit("logout", {})}>Log out</button>
+            <button disabled={busy} onClick={() => submit("logout", {})}>{t("Log out")}</button>
           </>
         ) : open && (
           <>
@@ -94,25 +96,25 @@ export default function Account() {
               event.preventDefault();
               submit(mode, Object.fromEntries(new FormData(event.currentTarget)));
             }}>
-              {registration && <label>Nickname<input name="name" required maxLength={40} autoComplete="nickname" /></label>}
-              <label>Email<input name="email" required type="email" autoComplete="email" /></label>
-              <label>Password<input name="password" required minLength={registration ? 8 : 1}
+              {registration && <label>{t("Nickname")}<input name="name" required maxLength={40} autoComplete="nickname" /></label>}
+              <label>{t("Email")}<input name="email" required type="email" autoComplete="email" /></label>
+              <label>{t("Password")}<input name="password" required minLength={registration ? 8 : 1}
                 type={showPassword ? "text" : "password"} autoComplete={registration ? "new-password" : "current-password"} /></label>
-              <label><input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)} /> Show password</label>
-              <button disabled={busy}>{registration ? "Create account" : "Log in"}</button>
+              <label><input type="checkbox" checked={showPassword} onChange={e => setShowPassword(e.target.checked)} /> {t("Show password")}</label>
+              <button disabled={busy}>{t(registration ? "Create account" : "Log in")}</button>
             </form>
             <button className="quiet" disabled={busy} onClick={() => {
               setMode(registration ? "login" : "register");
               setShowPassword(false);
               setError("");
-            }}>{registration ? "Already registered? Log in" : "Create an account"}</button>
+            }}>{t(registration ? "Already registered? Log in" : "Create an account")}</button>
             {googleId && <GoogleOAuthProvider clientId={googleId}>
-              <GoogleLogin onSuccess={({ credential }) => submit("google", { credential })}
+              <GoogleLogin locale={i18n.language} onSuccess={({ credential }) => submit("google", { credential })}
                 onError={() => setError("Google sign-in failed. Please try again.")} />
             </GoogleOAuthProvider>}
           </>
         )}
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{t(error)}</p>}
       </dialog>
     </div>
   );

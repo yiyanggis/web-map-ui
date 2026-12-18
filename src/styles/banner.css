@@ -21,3 +21,20 @@
   .banner-text { padding-block: 12px; }
   .banner-text p { font-size: .9rem; }
 }
+
+.language-picker {
+  font: 700 .95rem var(--round);
+  color: var(--ink);
+  background: var(--chip);
+  padding: 8px 12px;
+  border: 2px solid var(--edge);
+  border-radius: 14px;
+  min-height: 44px;
+  cursor: pointer;
+}
+@media (max-width: 640px) {
+  .banner { display: grid; grid-template-columns: 1fr auto; padding-block: 10px; }
+  .banner-text { padding-block: 4px; }
+  .banner-img { grid-column: 2; grid-row: 1 / 3; width: 24vw; }
+  .language-picker { justify-self: start; }
+}

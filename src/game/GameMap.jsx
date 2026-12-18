@@ -1,0 +1,196 @@
+import { forwardRef, memo, useState, useEffect, useImperativeHandle, useRef } from "react";
+import L from "leaflet";
+import { setupBasemap } from "./basemap.js";
+
+// Circular targets accept one item. Shared targets accept several in any order.
+const GameMap = forwardRef(function GameMap({ placed, level, hint, renderSvg, targetLabel, collapsed = false, addOverlay }, ref) {
+  const [base, setBase] = useState(null);
+  const el = useRef(null);
+  const map = useRef(null);
+  const controls = useRef(null);
+  const layer = useRef(null);
+  const zones = useRef({});
+  const hot = useRef(null);
+  const placedRef = useRef(placed);
+  placedRef.current = placed;
+
+  function isFull(zone) {
+    return zone.members.every(({ id }) => placedRef.current[id]);
+  }
+
+  function sync() {
+    for (const [key, zone] of Object.entries(zones.current)) {
+      const shape = zone.target.getElement();
+      shape?.classList.toggle("done", isFull(zone));
+      shape?.classList.toggle("hot", hot.current === key && !isFull(zone));
+      for (const [id, slot] of zone.slots) {
+        const icon = placedRef.current[id]?.icon ?? "";
+        if (slot.dataset.icon !== icon) {
+          slot.dataset.icon = icon;
+          slot.innerHTML = icon ? renderSvg(icon, true) : "";
+        }
+      }
+    }
+  }
+
+  useImperativeHandle(ref, () => ({
+    zoneAt(clientX, clientY) {
+      const m = map.current;
+      if (!m || !m.hasLayer(layer.current)) return null;
+      const r = m.getContainer().getBoundingClientRect();
+      if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) return null;
+      const point = m.mouseEventToContainerPoint({ clientX, clientY });
+      const latlng = m.containerPointToLatLng(point);
+      let best = null, nearest = Infinity;
+      for (const [key, zone] of Object.entries(zones.current)) {
+        if (isFull(zone)) continue;
+        const distance = point.distanceTo(m.latLngToContainerPoint(zone.c));
+        const inside = zone.shared
+          ? zone.target.getBounds().contains(latlng)
+          : distance <= zone.target.getRadius();
+        if (inside && distance < nearest) {
+          best = key;
+          nearest = distance;
+        }
+      }
+      return best;
+    },
+    setHot(key) { hot.current = key; sync(); }
+  }));
+
+  useEffect(() => {
+    const m = L.map(el.current, {
+      minZoom: 0, maxZoom: 6, zoomSnap: 0.5, attributionControl: false,
+      maxBounds: [[-88, -220], [88, 220]], maxBoundsViscosity: 0.8
+    });
+
+    map.current = m;
+
+    const zoneLayer = L.layerGroup().addTo(m);
+    controls.current = L.control.layers({}, { [targetLabel]: zoneLayer }, { collapsed, position: "topright" }).addTo(m);
+
+    const disposeBase = setupBasemap(m, controls.current, setBase);
+    layer.current = zoneLayer;
+    m.on("overlayadd", sync);
+
+    const onResize = () => m.invalidateSize();
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      disposeBase();
+      m.remove();
+      map.current = null;
+      zones.current = {};
+    };
+  }, [targetLabel, collapsed]);
+
+  useEffect(() => {
+    return addOverlay?.(map.current, controls.current, level.id);
+  }, [level.id, addOverlay, targetLabel, collapsed]);
+
+  useEffect(() => {
+    const m = map.current;
+    const group = layer.current;
+    group.clearLayers();
+    zones.current = {};
+    hot.current = null;
+    if (Number.isFinite(m.getZoom())) m.stop();
+    m.fitBounds(level.bounds, { animate: false, padding: [12, 20] });
+
+    for (const { id, members, l, labelSide } of Object.values(level.zones)) {
+      const area = L.latLngBounds(members.map(t => t.center));
+      const c = area.getCenter();
+      const shared = members.length > 1;
+      const options = { className: "zone", interactive: false };
+      const target = shared ? L.rectangle(area, options) : L.circleMarker(c, options);
+      const pinContent = L.DomUtil.create("div", "pin");
+      const row = L.DomUtil.create("div", "residents", pinContent);
+      const slots = new Map(members.map(member => [
+        member.id, L.DomUtil.create("span", "resident", row)
+      ]));
+      const label = L.DomUtil.create("span", "t", pinContent);
+      label.textContent = l;
+      if (labelSide) label.classList.add("label-" + labelSide);
+      const pin = L.marker(c, {
+        icon: L.divIcon({ className: "pinw", iconSize: [0, 0], html: pinContent }),
+        interactive: false, keyboard: false
+      });
+      zones.current[id] = { c, members, shared, target, row, label, labelSide, slots, pin };
+    }
+
+    function sizeTargets() {
+      for (const zone of Object.values(zones.current)) {
+        const { c, shared, target, members, row, label, labelSide } = zone;
+        const middle = m.project(c);
+        const size = Math.max(22, Math.min(42, 8 * m.getZoom() + 4));
+        row.style.setProperty("--slot", size + "px");
+        let halfWidth = members.length * (size + 2) / 2 + 3;
+        let halfHeight = size / 2 + 4;
+        // Cover each member's original location and leave room for all icons.
+        for (const member of members) {
+          const offset = m.project(member.center).subtract(middle);
+          const scale = m.options.crs.scale(m.getZoom()) / 40075017;
+          const padding = Math.min(50, member.radius * scale / Math.cos(member.center[0] * Math.PI / 180));
+          halfWidth = Math.max(halfWidth, Math.abs(offset.x) + padding);
+          halfHeight = Math.max(halfHeight, Math.abs(offset.y) + padding * 0.7);
+        }
+        if (shared) {
+          const delta = L.point(halfWidth, halfHeight);
+          target.setBounds([m.unproject(middle.subtract(delta)), m.unproject(middle.add(delta))]);
+        } else {
+          halfHeight = halfWidth;
+          target.setRadius(halfWidth);
+        }
+        if (labelSide === "left" || labelSide === "right") {
+          label.style.left = (labelSide === "left" ? -1 : 1) * (halfWidth + 4) + "px";
+        } else {
+          label.style.top = (labelSide === "above" ? -halfHeight - 21 : halfHeight + 3) + "px";
+        }
+      }
+    }
+    sizeTargets();
+    for (const { target, pin } of Object.values(zones.current)) {
+      group.addLayer(target).addLayer(pin);
+    }
+    m.on("zoomend", sizeTargets);
+    sync();
+    return () => { m.off("zoomend", sizeTargets); };
+  }, [level, targetLabel, collapsed]);
+
+  useEffect(() => {
+    if (!hint) return;
+    const m = map.current;
+    const targets = layer.current;
+    if (!m.hasLayer(targets)) targets.addTo(m);
+    const region = L.rectangle(hint.bounds, {
+      interactive: false, className: "hint-region",
+      color: "#995000", weight: 3, fillColor: "#ffd338", fillOpacity: 0.36
+    }).addTo(targets).bringToBack();
+    if (!m.getBounds().contains(region.getBounds())) {
+      m.fitBounds(level.bounds, { animate: false, padding: [12, 20] });
+    }
+    return () => targets.removeLayer(region);
+  }, [hint, level, targetLabel, collapsed]);
+
+  useEffect(sync, [placed]);
+
+  return (
+    <>
+      <div ref={el} className="map" />
+      <div className="credit" aria-live="polite">
+        {base?.suggested && (
+          <div className="map-suggestion">
+            World countries is recommended for your region.
+            <button type="button" onClick={() => base.choose("countries")}>Keep this map</button>
+            <button type="button" onClick={() => base.choose("osm")}>Use OpenStreetMap</button>
+          </div>
+        )}
+        {base?.failed && "Country map unavailable. "}
+        {base?.id === "osm" && <>Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></>}
+        {base?.id === "countries" && "World countries (local GeoJSON)"}
+      </div>
+    </>
+  );
+});
+
+export default memo(GameMap);
