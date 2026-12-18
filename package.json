@@ -8,9 +8,16 @@
   ],
   "exports": {
     ".": "./src/index.js",
-    "./theme.css": "./src/styles/theme.css"
+    "./theme.css": "./src/styles/theme.css",
+    "./account": "./src/components/Account.jsx"
   },
   "peerDependencies": {
-    "react": "^18.3.0 || ^19.0.0"
+    "react": "^18.3.0 || ^19.0.0",
+    "@react-oauth/google": "^0.13.5"
+  },
+  "peerDependenciesMeta": {
+    "@react-oauth/google": {
+      "optional": true
+    }
   }
 }
