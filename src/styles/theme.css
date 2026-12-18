@@ -1,0 +1,43 @@
+:root {
+  --paper: #fff9e9;
+  --ink: #193754;
+  --chip: #fff;
+  --sea: #99dff7;
+  --land: #94d682;
+  --accent: #b53c20;
+  --ok: #06714c;
+  --sky: #c3efff;
+  --sun: #ffe080;
+  --edge: #19375424;
+  --round: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #10253d;
+    --ink: #f2faff;
+    --chip: #203c59;
+    --sea: #145376;
+    --land: #418267;
+    --accent: #ffad88;
+    --ok: #79efbd;
+    --sky: #225578;
+    --sun: #65491d;
+    --edge: #ffffff30;
+  }
+}
+
+body {
+  font-family: var(--round);
+  background-image: radial-gradient(var(--edge) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 16px;
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.5;
+}

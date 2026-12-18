@@ -1,0 +1,23 @@
+.banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 0 clamp(14px, 4vw, 48px);
+  border: 3px solid var(--chip);
+  border-radius: 22px;
+  box-shadow: 0 4px 0 var(--edge);
+  background: radial-gradient(circle at 85% 140%, var(--sun) 0 22%, transparent 22.2%), var(--sky);
+}
+
+.banner-text { padding-block: 18px; }
+.banner-img { width: min(32%, 260px); height: auto; flex: none; }
+.banner h1 { margin: 0; font-size: clamp(1.55rem, 4vw, 3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1.1; }
+.banner p { margin: 8px 0 0; max-width: 52ch; font-weight: 600; }
+
+@media (max-width: 520px) {
+  .banner { gap: 6px; }
+  .banner-img { width: 27%; }
+  .banner-text { padding-block: 12px; }
+  .banner-text p { font-size: .9rem; }
+}
