@@ -40,5 +40,15 @@
   .banner { display: grid; grid-template-columns: 1fr auto; padding-block: 10px; }
   .banner-text { grid-column: 1 / -1; grid-row: 2; padding-block: 4px; }
   .banner-img { display: none; }
-  .language-picker { justify-self: end; grid-column: 2; grid-row: 1; }
+  .banner-controls { grid-column: 2; grid-row: 1; }
+}
+
+.banner-controls { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 1050px) {
+  .banner-controls { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .banner-controls { gap: 4px; }
+  .banner-controls .account { max-width: 112px; }
+  .banner-controls .language-picker { padding-inline: 6px; }
 }

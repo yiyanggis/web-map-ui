@@ -1,3 +1,4 @@
+import Account from "./Account.jsx";
 import logo from "web-map-assets/images/shared/ygis.svg?no-inline";
 import { selectLanguage, useTranslation } from "../i18n.js";
 import illustration from "web-map-assets/images/shared/banner.svg";
@@ -13,11 +14,14 @@ export default function Banner({ title, subtitle, image = illustration, alt = ""
         {subtitle && <p>{t(subtitle)}</p>}
       </div>
       <img className="banner-img" src={image} alt={t(alt)} />
-      <select className="language-picker" aria-label={t("Language")} value={i18n.language}
-        onChange={e => selectLanguage(e.target.value)}>
-        <option lang="en" value="en">English</option>
-        <option lang="zh-CN" value="zh-CN">简体中文</option>
-      </select>
+      <div className="banner-controls">
+        <select className="language-picker" aria-label={t("Language")} value={i18n.language}
+          onChange={e => selectLanguage(e.target.value)}>
+          <option lang="en" value="en">English</option>
+          <option lang="zh-CN" value="zh-CN">简体中文</option>
+        </select>
+        <Account />
+      </div>
     </header>
   );
 }

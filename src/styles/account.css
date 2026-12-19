@@ -1,12 +1,4 @@
-.gallery-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-.gallery-heading h2 { margin: 0; }
-.account { min-width: 0; max-width: 45%; }
+.account { min-width: 0; max-width: 132px; }
 .account button {
   background: #1761b6;
   color: white;

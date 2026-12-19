@@ -23,9 +23,6 @@
     "web-map-assets": "^0.1.0"
   },
   "peerDependenciesMeta": {
-    "@react-oauth/google": {
-      "optional": true
-    },
     "leaflet": {
       "optional": true
     }

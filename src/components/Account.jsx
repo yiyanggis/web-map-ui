@@ -1,70 +1,35 @@
 import { BaseDialog } from "./dialogs/BaseDialog.jsx";
 import { useTranslation } from "../i18n.js";
-import { useEffect, useState } from "react";
+import { useAuth } from "../AuthProvider.jsx";
+import { useState } from "react";
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google";
 import "../styles/account.css";
 
-async function request(endpoint, body) {
-  const response = await fetch("/api/auth/" + endpoint, {
-    method: body ? "POST" : "GET",
-    credentials: "same-origin",
-    headers: body ? { "Content-Type": "application/json" } : {},
-    body: body ? JSON.stringify(body) : undefined
-  });
-  if (response.status === 401 && endpoint === "me") return { user: null };
-  const result = await response.json().catch(() => null);
-  if (!result || !response.ok) {
-    throw new Error(result?.message || "Sign-in is unavailable. You can still play as a guest.");
-  }
-  return result;
-}
-
 export default function Account() {
   const { t, i18n } = useTranslation();
-  const [user, setUser] = useState(null);
+  const auth = useAuth();
+  const { user, busy } = auth;
   const [mode, setMode] = useState("login");
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [googleId, setGoogleId] = useState(null);
   const [open, setOpen] = useState(false);
   const registration = mode === "register";
 
-  useEffect(() => {
-    if (busy) return;
-    let latest = 0;
-    function refresh() {
-      const id = ++latest;
-      request("me").then(data => {
-        if (id === latest) setUser(data.user);
-      }).catch(() => {});
-    }
-    refresh();
-    window.addEventListener("focus", refresh);
-    return () => {
-      latest++;
-      window.removeEventListener("focus", refresh);
-    };
-  }, [busy]);
-
   function showAccount() {
     setOpen(true);
-    if (!user) request("config").then(data => setGoogleId(data.googleClientId))
+    if (!user) auth.config().then(data => setGoogleId(data.googleClientId))
       .catch(() => setError("Sign-in is unavailable. You can still play as a guest."));
   }
 
   async function submit(endpoint, fields) {
     if (busy) return;
-    setBusy(true);
     setError("");
     try {
-      const data = await request(endpoint, fields);
-      setUser(data.user ?? null);
+      await auth[endpoint](fields);
       reset();
     } catch (e) {
       setError(e instanceof TypeError ? "Request failed" : e.message);
-    } finally {
-      setBusy(false);
     }
   }
 

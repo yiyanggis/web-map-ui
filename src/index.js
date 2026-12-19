@@ -4,3 +4,4 @@ export { default as GameCard } from "./components/GameCard.jsx";
 export { default as MaintenanceDialog } from "./components/MaintenanceDialog.jsx";
 export { BaseDialog, MessageDialog } from "./components/dialogs/BaseDialog.jsx";
 export { default as FeedbackDialog } from "./components/dialogs/FeedbackDialog.jsx";
+export { AuthProvider, useAuth } from "./AuthProvider.jsx";
