@@ -214,3 +214,14 @@ button:enabled:active { transform: translateY(2px); }
 html[lang="en"] .map-layer-label[lang="zh-CN"],
 html[lang="zh-CN"] .map-layer-label[lang="en"] { display: none; }
 html[lang="zh-CN"] .pin .t { font-size: 13px; }
+
+.pin .t { pointer-events: auto; cursor: pointer; }
+.map .zone.leaflet-interactive { cursor: pointer; }
+.map .zone-clue .leaflet-popup-content-wrapper,
+.map .zone-clue .leaflet-popup-tip { background: var(--paper); color: var(--ink); }
+.map .zone-clue .leaflet-popup-content {
+  font: 600 .93rem/1.4 var(--round);
+  margin: 14px 24px 14px 16px;
+}
+.zone-clue strong { display: block; color: var(--ok); margin-bottom: 4px; }
+.map .zone-clue a.leaflet-popup-close-button { color: var(--ink); }

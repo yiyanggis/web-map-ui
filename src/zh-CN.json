@@ -96,5 +96,8 @@
   "Other": "其他",
   "Your message": "反馈内容",
   "Leave out names, addresses and other personal details.": "请勿填写姓名、地址等个人信息。",
-  "Could not send feedback. Please try again.": "反馈发送失败，请重试。"
+  "Could not send feedback. Please try again.": "反馈发送失败，请重试。",
+  "Hint for {{place}}": "查看{{place}}的提示",
+  "You matched everything here!": "这里已经全部配对成功！",
+  "Tap a zone for a clue.": "点击地图上的目标区域查看线索。"
 }

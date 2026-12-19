@@ -1,2 +1,7 @@
 node_modules/
 dist/
+
+/coverage/
+/storybook-static/
+/tests/.worker/
+/storybook-*.log
