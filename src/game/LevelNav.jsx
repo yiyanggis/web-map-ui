@@ -1,15 +1,16 @@
+import { MessageDialog } from "../components/dialogs/BaseDialog.jsx";
 import { useTranslation } from "../i18n.js";
-import { useRef } from "react";
+import { useState } from "react";
 
 export default function LevelNav({ levels, index, onSelect, upcoming }) {
   const { t } = useTranslation();
-  const preview = useRef(null);
+  const [preview, setPreview] = useState(false);
   const current = levels[index];
 
   function choose(event) {
     const id = event.target.value;
     if (id === upcoming?.id) {
-      preview.current.showModal();
+      setPreview(true);
       return;
     }
     const next = levels.findIndex(level => level.id === id);
@@ -34,12 +35,9 @@ export default function LevelNav({ levels, index, onSelect, upcoming }) {
         );
       })}
       {upcoming && (
-        <dialog ref={preview} className="finish-dialog" aria-labelledby="upcoming-title">
-          <span aria-hidden="true" style={{ fontSize: "3rem" }}>{upcoming.icon}</span>
-          <h2 id="upcoming-title">{t(upcoming.name)} &middot; {t("Coming soon!")}</h2>
-          <p>{t(upcoming.description)}</p>
-          <form method="dialog"><button>{t("Back to game")}</button></form>
-        </dialog>
+        <MessageDialog open={preview} onClose={() => setPreview(false)} icon={upcoming.icon}
+          title={t(upcoming.name) + " · " + t("Coming soon!")}
+          message={t(upcoming.description)} action={t("Back to game")} />
       )}
     </nav>
   );

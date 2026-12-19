@@ -1,3 +1,4 @@
+import FeedbackDialog from "./dialogs/FeedbackDialog.jsx";
 import { useTranslation } from "../i18n.js";
 import "../styles/footer.css";
 
@@ -20,7 +21,7 @@ export default function Footer() {
         </section>
         <section>
           <h2>{t("Contact")}</h2>
-          <p>{t("[Contact information]")}</p>
+          <FeedbackDialog />
         </section>
         <section>
           <h2>{t("Legal")}</h2>

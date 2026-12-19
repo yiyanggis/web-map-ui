@@ -1,23 +1,22 @@
-import { useId, useRef } from "react";
+import { BaseDialog } from "../components/dialogs/BaseDialog.jsx";
+import { useState } from "react";
 import { useTranslation } from "../i18n.js";
 import "./game-about.css";
 
 export default function GameAbout({ game }) {
   const { t, i18n } = useTranslation();
-  const dialog = useRef(null);
-  const heading = useId();
+  const [open, setOpen] = useState(false);
   const local = value => value[i18n.language] ?? value.en;
   return (
     <>
       <button type="button" className="game-about-button" aria-haspopup="dialog"
-        onClick={() => dialog.current.showModal()}>
+        onClick={() => setOpen(true)}>
         <span aria-hidden="true">ⓘ</span> {t("About", { context: "game" })}
       </button>
-      <dialog ref={dialog} aria-labelledby={heading} className="game-about">
-        <header>
-          <h2 id={heading}>{local(game.name)}</h2>
-          <span>{t("Version {{number}}", { number: game.versions[0].version })}</span>
-        </header>
+      <BaseDialog open={open} onClose={() => setOpen(false)} className="game-about"
+        title={local(game.name)} size="large" dismissOnBackdrop
+        footer={<button onClick={() => setOpen(false)}>{t("Close")}</button>}>
+        <span className="version">{t("Version {{number}}", { number: game.versions[0].version })}</span>
         <p>{local(game.description)}</p>
         <h3>{t("Version history")}</h3>
         <div className="release-list">
@@ -28,8 +27,7 @@ export default function GameAbout({ game }) {
             </section>
           ))}
         </div>
-        <form method="dialog"><button>{t("Close")}</button></form>
-      </dialog>
+      </BaseDialog>
     </>
   );
 }
