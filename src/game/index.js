@@ -7,3 +7,6 @@ export { default as Tray } from "./Tray.jsx";
 export { default as GameMap } from "./GameMap.jsx";
 export { useTimer } from "./useTimer.js";
 export { formatTime } from "./format.js";
+
+export { useGameSounds } from "./useGameSounds.js";
+export { default as GameAbout } from "./GameAbout.jsx";

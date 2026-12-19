@@ -1,5 +1,6 @@
+import i18n, { layerLabel } from "../i18n.js";
 import L from "leaflet";
-import countriesUrl from "./countries.geojson?url";
+import countriesUrl from "web-map-assets/maps/countries.geojson?url";
 
 const key = "map-games.basemap";
 const choices = ["osm", "countries"];
@@ -34,9 +35,10 @@ function countryLayer(map, data) {
   const labels = L.layerGroup();
   const layer = L.layerGroup([land, labels]);
   const names = data.features.map(f => f.properties).sort((a, b) => a.labelrank - b.labelrank);
-  const chinese = navigator.language.startsWith("zh");
+
 
   function drawNames() {
+    const chinese = i18n.language === "zh-CN";
     labels.clearLayers();
     const occupied = [];
     const zoom = map.getZoom();
@@ -61,8 +63,12 @@ function countryLayer(map, data) {
   layer.on("add", () => {
     drawNames();
     map.on("moveend", drawNames);
+    i18n.on("languageChanged", drawNames);
   });
-  layer.on("remove", () => map.off("moveend", drawNames));
+  layer.on("remove", () => {
+    map.off("moveend", drawNames);
+    i18n.off("languageChanged", drawNames);
+  });
   return layer;
 }
 
@@ -114,7 +120,7 @@ export function setupBasemap(map, control, report) {
     suggestion = suggested;
     activate(id);
     control.addBaseLayer(tiles, "OpenStreetMap");
-    control.addBaseLayer(countries, "World countries");
+    control.addBaseLayer(countries, layerLabel("World countries"));
     map.on("baselayerchange", onChange);
   });
 

@@ -1,0 +1,41 @@
+.side-actions .game-about-button {
+  background: var(--sky);
+  color: var(--ink);
+}
+.game-about {
+  color: var(--ink);
+  background: var(--paper);
+  width: min(460px, 92vw);
+  max-height: 86dvh;
+  padding: clamp(16px, 4vw, 28px);
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 8px 0 #10253d42;
+  text-align: left;
+  line-height: 1.5;
+}
+.game-about::backdrop { background: #10253d99; }
+.game-about header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.game-about header span {
+  background: var(--sun);
+  border-radius: 20px;
+  font-size: .87rem;
+  font-weight: 800;
+  padding: 5px 12px;
+}
+.game-about :is(h2,h3,h4) { margin: 0; }
+.game-about h2 { font-size: 1.45rem; }
+.game-about h3 { font-size: 1.1rem; }
+.game-about .release-list { max-height: 36dvh; overflow: auto; margin: 8px 0 18px; }
+.game-about section { background: var(--chip); border: 2px solid var(--edge); border-radius: 16px; padding: 12px 16px; }
+.game-about section + section { margin-top: 10px; }
+.game-about h4, .game-about li::marker { color: var(--ok); }
+.game-about ul { padding-left: 20px; margin: 4px 0 0; }
+.game-about li + li { margin-top: 6px; }
+.game-about form { text-align: right; }

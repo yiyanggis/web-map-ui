@@ -77,5 +77,11 @@
   "Use your original sign-in method for this email.": "请使用该邮箱原来的登录方式。",
   "Google authentication failed": "谷歌身份验证失败",
   "Too many attempts. Please try again later.": "尝试次数过多，请稍后再试。",
-  "Request failed": "请求失败，请稍后再试。"
+  "Request failed": "请求失败，请稍后再试。",
+  "Under maintenance": "维护中",
+  "{{game}} is under maintenance.": "《{{game}}》正在维护中。",
+  "This game is under maintenance. Please check back later!": "游戏正在维护中，请稍后再来看看吧！",
+  "About_game": "关于游戏",
+  "Version {{number}}": "版本 {{number}}",
+  "Version history": "版本记录"
 }

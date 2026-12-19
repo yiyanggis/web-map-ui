@@ -1,11 +1,13 @@
+import logo from "web-map-assets/images/shared/ygis.svg?no-inline";
 import { selectLanguage, useTranslation } from "../i18n.js";
-import illustration from "../assets/banner.svg";
+import illustration from "web-map-assets/images/shared/banner.svg";
 import "../styles/banner.css";
 
 export default function Banner({ title, subtitle, image = illustration, alt = "" }) {
   const { t, i18n } = useTranslation();
   return (
     <header className="banner">
+      <img className="banner-logo" src={logo} alt="YGIS" />
       <div className="banner-text">
         <h1>{t(title)}</h1>
         {subtitle && <p>{t(subtitle)}</p>}

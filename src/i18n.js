@@ -37,5 +37,17 @@ export function selectLanguage(language) {
   i18n.changeLanguage(language);
 }
 
+// Leaflet rebuilds its layer list from HTML strings when an overlay changes.
+// Escape text via the DOM and let the document language select the label.
+export function layerLabel(key) {
+  return ["en", "zh-CN"].map(lng => {
+    const span = document.createElement("span");
+    span.lang = lng;
+    span.className = "map-layer-label";
+    span.textContent = i18n.t(key, { lng });
+    return span.outerHTML;
+  }).join("");
+}
+
 export { useTranslation } from "react-i18next";
 export default i18n;

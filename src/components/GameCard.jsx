@@ -1,3 +1,4 @@
+import MaintenanceDialog from "./MaintenanceDialog.jsx";
 import { useTranslation } from "../i18n.js";
 import "../styles/game-card.css";
 
@@ -13,7 +14,9 @@ export default function GameCard({ game }) {
       <div className="card-copy">
         <h3>{t(name)}</h3>
         <p>{t(description)}</p>
-        {url ? (
+        {game.maintenance ? (
+          <MaintenanceDialog name={name} buttonClassName="play maintenance" />
+        ) : url ? (
           <a className="play" href={url} aria-label={t("Play {{game}}", { game: t(name) })}>
             {t("Play now")} <span aria-hidden="true">&rarr;</span>
           </a>

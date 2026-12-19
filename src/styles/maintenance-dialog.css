@@ -1,0 +1,24 @@
+.maintenance-dialog {
+  width: min(370px, 88vw);
+  box-sizing: border-box;
+  padding: 26px;
+  border: 3px solid #ffcf55;
+  border-radius: 24px;
+  background: #fffdf4;
+  color: #213955;
+  text-align: center;
+  box-shadow: 0 10px 30px #0c244844;
+}
+.maintenance-dialog::backdrop { background: #10253d99; }
+.maintenance-dialog > span { font-size: 3rem; }
+.maintenance-dialog h2 { margin: 10px 0; }
+.maintenance-dialog button {
+  font: inherit;
+  font-weight: 800;
+  padding: 11px 32px;
+  border: 0;
+  border-radius: 16px;
+  background: #1761b6;
+  color: white;
+  cursor: pointer;
+}

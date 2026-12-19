@@ -1,9 +1,11 @@
+import { useTranslation, layerLabel } from "../i18n.js";
 import { forwardRef, memo, useState, useEffect, useImperativeHandle, useRef } from "react";
 import L from "leaflet";
 import { setupBasemap } from "./basemap.js";
 
 // Circular targets accept one item. Shared targets accept several in any order.
 const GameMap = forwardRef(function GameMap({ placed, level, hint, renderSvg, targetLabel, collapsed = false, addOverlay }, ref) {
+  const { t } = useTranslation();
   const [base, setBase] = useState(null);
   const el = useRef(null);
   const map = useRef(null);
@@ -67,7 +69,7 @@ const GameMap = forwardRef(function GameMap({ placed, level, hint, renderSvg, ta
     map.current = m;
 
     const zoneLayer = L.layerGroup().addTo(m);
-    controls.current = L.control.layers({}, { [targetLabel]: zoneLayer }, { collapsed, position: "topright" }).addTo(m);
+    controls.current = L.control.layers({}, { [layerLabel(targetLabel)]: zoneLayer }, { collapsed, position: "topright" }).addTo(m);
 
     const disposeBase = setupBasemap(m, controls.current, setBase);
     layer.current = zoneLayer;
@@ -172,6 +174,23 @@ const GameMap = forwardRef(function GameMap({ placed, level, hint, renderSvg, ta
     return () => targets.removeLayer(region);
   }, [hint, level, targetLabel, collapsed]);
 
+  useEffect(() => {
+    for (const [id, zone] of Object.entries(zones.current)) {
+      zone.label.textContent = t(level.zones[id].l);
+    }
+    for (const [selector, key] of [
+      [".leaflet-control-zoom-in", "Zoom in"],
+      [".leaflet-control-zoom-out", "Zoom out"],
+      [".leaflet-control-layers-toggle", "Layers"]
+    ]) {
+      const button = el.current.querySelector(selector);
+      if (button) {
+        button.title = t(key);
+        button.setAttribute("aria-label", t(key));
+      }
+    }
+  }, [level, t, targetLabel, collapsed]);
+
   useEffect(sync, [placed]);
 
   return (
@@ -180,14 +199,14 @@ const GameMap = forwardRef(function GameMap({ placed, level, hint, renderSvg, ta
       <div className="credit" aria-live="polite">
         {base?.suggested && (
           <div className="map-suggestion">
-            World countries is recommended for your region.
-            <button type="button" onClick={() => base.choose("countries")}>Keep this map</button>
-            <button type="button" onClick={() => base.choose("osm")}>Use OpenStreetMap</button>
+            {t("World countries is recommended for your region.")}
+            <button type="button" onClick={() => base.choose("countries")}>{t("Keep this map")}</button>
+            <button type="button" onClick={() => base.choose("osm")}>{t("Use OpenStreetMap")}</button>
           </div>
         )}
-        {base?.failed && "Country map unavailable. "}
-        {base?.id === "osm" && <>Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></>}
-        {base?.id === "countries" && "World countries (local GeoJSON)"}
+        {base?.failed && t("Country map unavailable.") + " "}
+        {base?.id === "osm" && <>{t("Map data")} &copy; <a href="https://www.openstreetmap.org/copyright">{t("OpenStreetMap contributors")}</a></>}
+        {base?.id === "countries" && t("World countries (local GeoJSON)")}
       </div>
     </>
   );
