@@ -4,7 +4,7 @@ import L from "leaflet";
 import { setupBasemap } from "./basemap.js";
 
 // Circular targets accept one item. Shared targets accept several in any order.
-const GameMap = forwardRef(function GameMap({ items, placed, level, hint, renderSvg, targetLabel, collapsed = false, addOverlay }, ref) {
+const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, renderSvg, targetLabel, collapsed = false, addOverlay }, ref) {
   const { t } = useTranslation();
   const [base, setBase] = useState(null);
   const el = useRef(null);
@@ -227,6 +227,19 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, render
     }
     if (popup.current?.isOpen()) popup.current.update();
   }, [level, items, placed, t, targetLabel, collapsed]);
+
+  useEffect(() => {
+    if (!guideZone) return;
+    const target = zones.current[guideZone]?.target;
+    if (!target) return;
+    const highlight = () => target.getElement()?.classList.add("guide-target");
+    target.on("add", highlight);
+    highlight();
+    return () => {
+      target.off("add", highlight);
+      target.getElement()?.classList.remove("guide-target");
+    };
+  }, [guideZone, level, targetLabel, collapsed]);
 
   useEffect(() => { sync(); popup.current?.close(); }, [placed, hint]);
 

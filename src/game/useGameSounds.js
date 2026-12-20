@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import cheerUrl from "web-map-assets/sounds/hooray.wav";
+import cheerUrl from "web-map-assets/sounds/cheer-applause.wav";
 
 function tone(ctx, output, start, hz, endHz, duration, volume) {
   const osc = ctx.createOscillator();
@@ -74,16 +74,10 @@ export function useGameSounds() {
           tone(ctx, bus, start + i * 0.1, hz, hz, 0.65, 0.14));
         return;
       }
-      // Stagger the voices slightly to sound like a group cheering.
-      [1.23, 1.08, 1.36, 1.16].forEach((rate, i) => {
-        const voice = ctx.createBufferSource();
-        voice.buffer = buffer;
-        voice.playbackRate.value = rate;
-        const gain = ctx.createGain();
-        gain.gain.value = 0.32;
-        voice.connect(gain).connect(bus);
-        voice.start(start + i * 0.045);
-      });
+      const crowd = ctx.createBufferSource();
+      crowd.buffer = buffer;
+      crowd.connect(bus);
+      crowd.start(start);
     });
   }
 
