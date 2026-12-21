@@ -1,0 +1,12 @@
+* { box-sizing: border-box; }
+body {
+  font-family: var(--round);
+  background-image: var(--page-image);
+  background-size: var(--page-size);
+  margin: 0 auto;
+  max-width: 1280px;
+  padding: 16px;
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.5;
+}

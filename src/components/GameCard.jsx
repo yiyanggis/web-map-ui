@@ -17,8 +17,8 @@ export default function GameCard({ game }) {
         {game.maintenance ? (
           <MaintenanceDialog name={name} buttonClassName="play maintenance" />
         ) : url ? (
-          <a className="play" href={url} aria-label={t("Play {{game}}", { game: t(name) })}>
-            {t("Play now")} <span aria-hidden="true">&rarr;</span>
+          <a className="play" href={url} aria-label={game.action ? t(game.action) + " " + t(name) : t("Play {{game}}", { game: t(name) })}>
+            {t(game.action || "Play now")} <span aria-hidden="true">&rarr;</span>
           </a>
         ) : <span className="soon">{t("Coming soon")}</span>}
       </div>

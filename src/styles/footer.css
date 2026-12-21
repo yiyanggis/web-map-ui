@@ -1,15 +1,16 @@
 .page-footer {
-  --footer-bg: #163754;
+  --footer-bg: var(--footer-fill);
   position: relative;
-  margin-top: 72px;
+  margin-top: var(--footer-spacing);
   padding: 24px clamp(20px, 4vw, 56px) 12px;
   background: var(--footer-bg);
   color: #e6f6ff;
-  border-radius: 0 0 22px 22px;
+  border-radius: var(--footer-radius);
   font-size: .94rem;
 }
 
 .footer-wave {
+  display: var(--footer-wave);
   position: absolute;
   bottom: calc(100% - 1px);
   left: 0;
@@ -26,7 +27,7 @@
 }
 
 .page-footer h2 {
-  color: #ffdf80;
+  color: var(--footer-heading);
   font-size: 1.05rem;
   margin: 6px 0 8px;
 }
@@ -46,7 +47,7 @@
 .page-footer a:hover, .page-footer a:focus-visible {
   text-decoration: underline;
   text-underline-offset: 4px;
-  outline-color: #ffdf80;
+  outline-color: var(--footer-heading);
 }
 
 .footer-bottom {
@@ -61,7 +62,7 @@
 }
 
 .footer-bottom a { padding: 10px 0; }
-.footer-bottom a span { color: #ffdf80; margin-left: 4px; }
+.footer-bottom a span { color: var(--footer-heading); margin-left: 4px; }
 
 @media (max-width: 900px) {
   .footer-grid { grid-template-columns: 1fr 1fr; }

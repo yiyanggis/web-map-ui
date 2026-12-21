@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.js",
     "./theme.css": "./src/styles/theme.css",
+    "./themes/kids.css": "./src/themes/kids.css",
     "./account": "./src/components/Account.jsx",
     "./game": "./src/game/index.js",
     "./game.css": "./src/game/game.css",

@@ -1,13 +1,13 @@
 .account { min-width: 0; max-width: 132px; }
 .account button {
-  background: #1761b6;
+  background: var(--primary);
   color: white;
   border: none;
   padding: 10px 18px;
   min-height: 44px;
   font: inherit;
   font-weight: 700;
-  border-radius: 14px;
+  border-radius: var(--control-radius);
   cursor: pointer;
 }
 .account > button { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -25,3 +25,12 @@
   background: var(--paper);
 }
 .account-dialog button.quiet:enabled:hover { background: var(--edge); }
+
+.player-avatar { border-radius: 50%; background: #fff7dc; object-fit: cover; vertical-align: middle; }
+.account .player-avatar { margin-right: 5px; }
+.account-dialog .quiet { display: block; }
+.avatar-options { border: 0; padding: 0; margin: 0; min-width: 0; }
+.avatar-options label { display: inline-block; position: relative; cursor: pointer; margin: 5px; }
+.avatar-options label input[type=radio] { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; height: 100%; }
+.avatar-options input:checked + img { outline: 3px solid #1671cb; background: #ffdd80; }
+.avatar-options input:focus-visible + img { outline: 3px dashed var(--ink); outline-offset: 3px; }

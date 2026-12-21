@@ -5,3 +5,6 @@ export { default as MaintenanceDialog } from "./components/MaintenanceDialog.jsx
 export { BaseDialog, MessageDialog } from "./components/dialogs/BaseDialog.jsx";
 export { default as FeedbackDialog } from "./components/dialogs/FeedbackDialog.jsx";
 export { AuthProvider, useAuth } from "./AuthProvider.jsx";
+
+export { Avatar, AvatarPicker } from "./components/Avatar.jsx";
+export { default as DuckMascot } from "./components/DuckMascot.jsx";

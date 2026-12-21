@@ -1,0 +1,90 @@
+.yg-duck {
+  --duck-size: 104px;
+  --duck-gap: 14px;
+  position: fixed;
+  z-index: 1100;
+  width: var(--duck-size);
+  height: var(--duck-size);
+  color: var(--ink, #193754);
+  font: 600 15px/1.35 var(--round, system-ui);
+  user-select: none;
+}
+.yg-duck[data-corner^=bottom] { bottom: max(var(--duck-gap),env(safe-area-inset-bottom)); }
+.yg-duck[data-corner^=top] { top: max(var(--duck-gap),env(safe-area-inset-top)); }
+.yg-duck[data-corner$=left] { left: max(var(--duck-gap),env(safe-area-inset-left)); }
+.yg-duck[data-corner$=right] { right: max(var(--duck-gap),env(safe-area-inset-right)); }
+.yg-duck .yg-duck-trigger {
+  display: block; padding: 0; margin: 0; width: 100%; height: 100%;
+  background: transparent; border: none; box-shadow: none; border-radius: 50%;
+  cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+.yg-duck-trigger:active { cursor: grabbing; }
+.yg-duck button:focus-visible { outline: 3px solid #219db3; outline-offset: 2px; }
+.yg-art { display: block; width: 100%; pointer-events: none; filter: drop-shadow(0 3px 2px #17223c29); }
+.yg-bubble {
+  position: absolute; bottom: calc(100% + 10px); left: 0; box-sizing: border-box;
+  width: min(242px, 100vw - 32px); padding: 15px;
+  max-height: calc(100dvh - var(--duck-size) - 44px); overflow: auto;
+  background: var(--chip,white); border: 2px solid #398982; border-radius: 19px 19px 19px 4px;
+  box-shadow: 0 6px 26px #19224433;
+}
+.yg-duck[data-corner$=right] .yg-bubble { right: 0; left: auto; }
+.yg-duck[data-corner^=top] .yg-bubble { top: calc(100% + 10px); bottom: auto; border-radius: 4px 19px 19px; }
+.yg-duck[data-corner$=right] .yg-bubble { border-radius: 19px 19px 4px; }
+.yg-duck[data-corner=top-right] .yg-bubble { border-radius: 19px 4px 19px 19px; }
+.yg-bubble p { margin: 0 24px 0 0; overflow-wrap: anywhere; }
+.yg-bubble button { color: inherit; font: inherit; cursor: pointer; }
+.yg-bubble .yg-close { position: absolute; top: 3px; right: 3px; background: transparent; border: 0; width: 36px; height: 36px; font-size: 23px; }
+.yg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0; }
+.yg-actions button { background: var(--paper,#fff7dc); border: 1px solid var(--edge,#ddd); min-height: 38px; border-radius: 9px; font-size: 14px; }
+.yg-actions button:is(:hover,[aria-pressed=true]) { background: #12685f; color: white; }
+.yg-bubble label { cursor: pointer; font-size: 14px; }
+.yg-bubble input { accent-color: #12685f; }
+@media(max-width:760px) {
+  .yg-duck { --duck-size: 74px; --duck-gap: 8px; }
+  .yg-duck .yg-duck-trigger { cursor: pointer; touch-action: manipulation; }
+}
+.yg-art :is(.yg-body,.yg-eyes,.yg-wing,.yg-mouth,.yg-facepalm,.yg-sigh,.yg-side,.yg-paddle,.yg-water,.yg-notes path) { transform-box: fill-box; transform-origin: center; }
+.yg-body { animation: yg-breathe 3s ease-in-out infinite; }
+.yg-eyes { animation: yg-blink 4.2s infinite; }
+.yg-happy,.yg-mouth,.yg-sad,.yg-notes,.yg-facepalm,.yg-sigh,.yg-water,.yg-side,
+.yg-leave .yg-front,.yg-cheer .yg-eyes,.yg-wrong .yg-eyes,.yg-wrong .yg-cover { display: none; }
+.yg-leave :is(.yg-water,.yg-side),.yg-cheer :is(.yg-happy,.yg-mouth,.yg-notes),
+.yg-wrong :is(.yg-sad,.yg-facepalm,.yg-sigh) { display: inline; }
+.yg-cheer .yg-body { animation: yg-hop .48s ease-in-out infinite; }
+.yg-cheer .yg-wing { transform-origin: 25% 15%; animation: yg-wave .32s ease-in-out infinite alternate; }
+.yg-cheer .yg-mouth { transform-origin: top; animation: yg-sing .32s infinite; }
+.yg-notes path { animation: yg-note .96s ease-out infinite both; }
+.yg-notes g:nth-child(2) path { animation-delay: .32s; }
+.yg-notes g:nth-child(3) path { animation-delay: .64s; }
+.yg-wrong .yg-body { animation: yg-droop 2.4s ease-in-out both; }
+.yg-facepalm { transform-origin: 92% 85%; animation: yg-hide 2.4s ease both; }
+.yg-sigh { animation: yg-puff 1.25s .56s ease-out both; }
+.yg-side { animation: yg-swim 2.4s ease-in-out both; }
+.yg-duck[data-corner$=right] .yg-leave { transform: scaleX(-1); }
+.yg-paddle { animation: yg-stroke .32s ease-in-out infinite alternate; }
+.yg-water { animation: yg-ripple .64s infinite alternate; }
+@keyframes yg-breathe { 50% { transform: translateY(2px) scaleY(.98); } }
+@keyframes yg-blink { 0%,45%,49%,100% { transform: scaleY(1); } 47% { transform: scaleY(.07); } }
+@keyframes yg-hop { 50% { transform: translateY(-8px) rotate(3deg); } }
+@keyframes yg-wave { from { transform: rotate(-60deg); } to { transform: rotate(-143deg); } }
+@keyframes yg-sing { 50% { transform: scaleY(.14); } }
+@keyframes yg-note { from { opacity:0;transform:translateY(22px) scale(.5); } 35% { opacity:1; } to { opacity:0;transform:translateY(-6px); } }
+@keyframes yg-droop { 30%,64% { transform: translateY(5px) rotate(-6deg) scaleY(.95); } }
+@keyframes yg-hide { 0%,100% { transform: rotate(-125deg) scale(.55); } 20%,80% { transform: rotate(0); } }
+@keyframes yg-puff { from { opacity:0;transform:scale(.25); } 35% { opacity:1; } to { opacity:0;transform:translate(-19px,10px); } }
+@keyframes yg-swim {
+  0% { transform: translateX(8px); }
+  14% { transform: translate(-6px,-6px); }
+  28% { transform: translate(-28px,3px); }
+  47% { transform: translate(-66px,-6px); }
+  62%,78% { transform: translate(-155px,0); }
+  90% { transform: translate(-45px,-6px); }
+  100% { transform: translate(0,0); }
+}
+@keyframes yg-stroke { to { transform: rotate(-24deg); } }
+@keyframes yg-ripple { to { opacity:.5;transform:scaleX(.85); } }
+@media(prefers-reduced-motion:reduce) {
+  .yg-art * { animation: none !important; }
+  .yg-cheer .yg-wing { transform: rotate(-120deg); }
+}

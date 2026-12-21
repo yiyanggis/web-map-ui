@@ -2,7 +2,7 @@ import { MessageDialog } from "../components/dialogs/BaseDialog.jsx";
 import { useTranslation } from "../i18n.js";
 import { useState } from "react";
 
-export default function LevelNav({ levels, index, onSelect, upcoming }) {
+export default function LevelNav({ levels, index, onSelect, upcoming, children }) {
   const { t } = useTranslation();
   const [preview, setPreview] = useState(false);
   const current = levels[index];
@@ -20,7 +20,7 @@ export default function LevelNav({ levels, index, onSelect, upcoming }) {
   return (
     <nav className="levels" aria-label={t("Choose a level")}>
       {[false, true].map(bonus => {
-        const active = Boolean(current.bonus) === bonus;
+        const active = current && Boolean(current.bonus) === bonus;
         return (
           <label key={String(bonus)} className={active ? "active" : ""}>
             {t(bonus ? "Bonus levels" : "Standard levels")}
@@ -34,6 +34,7 @@ export default function LevelNav({ levels, index, onSelect, upcoming }) {
           </label>
         );
       })}
+      {children}
       {upcoming && (
         <MessageDialog open={preview} onClose={() => setPreview(false)} icon={upcoming.icon}
           title={t(upcoming.name) + " · " + t("Coming soon!")}

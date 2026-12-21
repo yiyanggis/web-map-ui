@@ -95,6 +95,10 @@ export function AuthProvider({ children }) {
     register: fields => authenticate("register", fields),
     google: fields => authenticate("google", fields),
     logout: () => authenticate("logout", {}),
+    profile: fields => authenticate("profile", fields),
+    changePassword: fields => authenticate("change-password", fields),
+    forgot: fields => request("forgot-password", fields),
+    resetPassword: fields => authenticate("reset-password", fields),
     config: () => request("config")
   };
   return <AuthContext.Provider value={session}>{children}</AuthContext.Provider>;

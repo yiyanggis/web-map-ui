@@ -1,0 +1,47 @@
+:root {
+  --paper: #f5f7fa;
+  --ink: #203247;
+  --chip: #fff;
+  --sea: #c5e3ed;
+  --land: #b3d4c7;
+  --sky: #eaf1f7;
+  --sun: #f6e6b9;
+  --accent: #ac3731;
+  --ok: #126547;
+  --edge: #20324726;
+  --round: system-ui, sans-serif;
+  --primary: #225e91;
+  --primary-hover: #174773;
+  --panel-radius: 12px;
+  --control-radius: 8px;
+  --panel-border: 1px solid var(--edge);
+  --panel-shadow: 0 3px 12px #152d4910;
+  --page-image: none;
+  --page-size: cover;
+  --banner-fill: var(--chip);
+  --banner-art: none;
+  --title-size: clamp(1.5rem, 3vw, 2.25rem);
+  --title-weight: 700;
+  --footer-fill: #203247;
+  --footer-heading: #fff;
+  --footer-wave: none;
+  --footer-radius: var(--panel-radius);
+  --footer-spacing: 40px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #101b29;
+    --ink: #eef4fa;
+    --chip: #1c2c40;
+    --sky: #263d55;
+    --sea: #29495e;
+    --land: #365448;
+    --sun: #65491d;
+    --accent: #ffaca6;
+    --ok: #79efbd;
+    --edge: #ffffff30;
+    --primary: #296aa8;
+    --footer-fill: #19293c;
+  }
+}

@@ -29,7 +29,7 @@ export default function Footer() {
         </section>
       </div>
       <div className="footer-bottom">
-        <span>&copy; {new Date().getFullYear()} {t("Map Games")}</span>
+        <span>&copy; {new Date().getFullYear()} {t("Map Games")} · YGIS v0.1.0-preview.1</span>
         <a href="#root">{t("Back to top")} <span aria-hidden="true">&uarr;</span></a>
       </div>
     </footer>

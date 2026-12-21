@@ -4,7 +4,7 @@ import L from "leaflet";
 import { setupBasemap } from "./basemap.js";
 
 // Circular targets accept one item. Shared targets accept several in any order.
-const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, renderSvg, targetLabel, collapsed = false, addOverlay }, ref) {
+const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, disableHints = false, renderSvg, targetLabel, collapsed = false, onZonePress, addOverlay }, ref) {
   const { t } = useTranslation();
   const [base, setBase] = useState(null);
   const el = useRef(null);
@@ -14,6 +14,9 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
   const zones = useRef({});
   const popup = useRef(null);
   const hot = useRef(null);
+  const zonePress = useRef(onZonePress);
+  zonePress.current = onZonePress;
+  const interactive = !disableHints || !!onZonePress;
   const placedRef = useRef(placed);
   placedRef.current = placed;
 
@@ -107,7 +110,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       const area = L.latLngBounds(members.map(t => t.center));
       const c = area.getCenter();
       const shared = members.length > 1;
-      const options = { className: "zone", interactive: true, bubblingMouseEvents: false };
+      const options = { className: "zone", interactive, bubblingMouseEvents: false };
       const target = shared ? L.rectangle(area, options) : L.circleMarker(c, options);
       const pinContent = L.DomUtil.create("div", "pin");
       const row = L.DomUtil.create("div", "residents", pinContent);
@@ -125,22 +128,27 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       content.setAttribute("role", "status");
       const heading = L.DomUtil.create("strong", "", content);
       const message = L.DomUtil.create("div", "", content);
-      function showClue() {
+      function activateZone() {
+        if (zonePress.current?.(id) || disableHints) return;
         clue.setLatLng(c).setContent(content).openOn(m);
       }
-      target.on("click", showClue);
-      target.on("remove", () => clue.close());
-      label.tabIndex = 0;
-      label.setAttribute("role", "button");
-      L.DomEvent.disableClickPropagation(label);
-      label.addEventListener("click", showClue);
-      label.addEventListener("keydown", event => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          event.stopPropagation();
-          showClue();
-        }
-      });
+      if (!interactive) {
+        label.style.pointerEvents = "none";
+      } else {
+        target.on("click", activateZone);
+        target.on("remove", () => clue.close());
+        label.tabIndex = 0;
+        label.setAttribute("role", "button");
+        L.DomEvent.disableClickPropagation(label);
+        label.addEventListener("click", activateZone);
+        label.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            event.stopPropagation();
+            activateZone();
+          }
+        });
+      }
       zones.current[id] = { c, members, shared, target, row, label, labelSide, slots, pin, heading, message };
     }
 
@@ -181,7 +189,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
     m.on("zoomend", sizeTargets);
     sync();
     return () => { clue.close(); m.off("zoomend", sizeTargets); };
-  }, [level, targetLabel, collapsed]);
+  }, [level, targetLabel, collapsed, disableHints, interactive]);
 
   useEffect(() => {
     if (!hint) return;
@@ -202,6 +210,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
     for (const [id, zone] of Object.entries(zones.current)) {
       const place = t(level.zones[id].l);
       zone.label.textContent = place;
+      if (disableHints) { zone.label.setAttribute("aria-label", place); continue; }
       zone.label.setAttribute("aria-label", t("Hint for {{place}}", { place }));
       zone.heading.textContent = place;
       const areaHint = level.zones[id].areaHint;
@@ -226,7 +235,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       }
     }
     if (popup.current?.isOpen()) popup.current.update();
-  }, [level, items, placed, t, targetLabel, collapsed]);
+  }, [level, items, placed, t, targetLabel, collapsed, disableHints]);
 
   useEffect(() => {
     if (!guideZone) return;

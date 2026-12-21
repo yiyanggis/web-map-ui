@@ -7,7 +7,7 @@
   margin: auto;
   padding: 0;
   border: 2px solid var(--edge);
-  border-radius: 22px;
+  border-radius: var(--panel-radius);
   box-shadow: 0 18px 60px #06182c55;
   background: var(--paper);
   color: var(--ink);
@@ -37,14 +37,14 @@
 .map-dialog button, .page-footer .feedback-trigger {
   font: 700 1rem var(--round);
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--control-radius);
   min-height: 44px;
   padding: 8px 16px;
-  background: #1761b6;
+  background: var(--primary);
   color: white;
   cursor: pointer;
 }
-.map-dialog button:enabled:hover { background: #104d98; }
+.map-dialog button:enabled:hover { background: var(--primary-hover); }
 .map-dialog button:disabled { cursor: default; opacity: .6; }
 .map-dialog button.dialog-close, .map-dialog button.secondary {
   background: transparent; color: var(--ink); box-shadow: none;

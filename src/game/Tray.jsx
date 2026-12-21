@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 /* Horizontal card viewer: scroll with the arrows, the wheel/trackpad or by swiping.
    Hover a card to expand it and read a short description. */
-export default function Tray({ items, Icon, label, hintSize = 64, hintId, onHint, draggingId, shake, onPointerDown }) {
+export default function Tray({ items, Icon, label, hintSize = 64, hintId, onHint, draggingId, shake, onPointerDown, arrowsOnly = false, selectedId }) {
   const { t } = useTranslation();
   const scroller = useRef(null);
   const track = useRef(null);
@@ -30,7 +30,7 @@ export default function Tray({ items, Icon, label, hintSize = 64, hintId, onHint
   // Mouse: pick up immediately. Touch/pen: a sideways swipe scrolls the viewer,
   // pulling a card up or down picks the item up.
   function handleDown(ev, item) {
-    if (ev.pointerType === "mouse") return onPointerDown(ev, item);
+    if (arrowsOnly || ev.pointerType === "mouse") return onPointerDown(ev, item);
     pending.current?.();
     const sx = ev.clientX, sy = ev.clientY;
     const move = (e) => {
@@ -54,13 +54,14 @@ export default function Tray({ items, Icon, label, hintSize = 64, hintId, onHint
   return (
     <div className="viewer">
       <button className="nav" aria-label={t("Scroll {{items}} left", { items: t(label) })} disabled={edge.start} onClick={() => scrollBy(-1)}>‹</button>
-      <div className="scroller" ref={scroller} onScroll={update} aria-label={t("{{items}} to place", { items: t(label) })}>
+      <div className="scroller" style={arrowsOnly ? { overflowX: "hidden" } : undefined} ref={scroller} onScroll={update} aria-label={t("{{items}} to place", { items: t(label) })}>
         <div className="track" ref={track}>
           {items.map((a) => (
             <div
               key={a.id}
               className={"chip" + (a.hint ? " has-clue" : "") + (shake === a.id ? " shake" : "")}
-              style={{ opacity: draggingId === a.id ? 0.35 : 1 }}
+              data-selected={selectedId === a.id || undefined}
+              style={{ touchAction: arrowsOnly ? "none" : undefined, opacity: draggingId === a.id ? 0.35 : 1 }}
               title={a.hint ? [a.desc, a.range].filter(Boolean).map(value => t(value)).join(" ") || t(a.hint.clue) : undefined}
               onPointerDown={(ev) => handleDown(ev, a)}
             >

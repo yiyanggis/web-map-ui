@@ -1,0 +1,45 @@
+:root[data-theme="kids"] {
+  --primary: #1761b6;
+  --primary-hover: #104d98;
+  --panel-radius: 22px;
+  --control-radius: 14px;
+  --panel-border: 3px solid var(--chip);
+  --panel-shadow: 0 4px 0 var(--edge);
+  --banner-fill: radial-gradient(circle at 85% 140%, var(--sun) 0 22%, transparent 22.2%), var(--sky);
+  --banner-art: block;
+  --title-size: clamp(1.55rem, 4vw, 3rem);
+  --title-weight: 900;
+  --footer-fill: #163754;
+  --footer-heading: #ffdf80;
+  --footer-wave: block;
+  --footer-radius: 0 0 22px 22px;
+  --footer-spacing: 72px;
+  --page-image: radial-gradient(var(--edge) 1px, transparent 1px);
+  --page-size: 24px 24px;
+  --paper: #fff9e9;
+  --ink: #193754;
+  --chip: #fff;
+  --sea: #99dff7;
+  --land: #94d682;
+  --accent: #b53c20;
+  --ok: #06714c;
+  --sky: #c3efff;
+  --sun: #ffe080;
+  --edge: #19375424;
+  --round: ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="kids"] {
+    --paper: #10253d;
+    --ink: #f2faff;
+    --chip: #203c59;
+    --sea: #145376;
+    --land: #418267;
+    --accent: #ffad88;
+    --ok: #79efbd;
+    --sky: #225578;
+    --sun: #65491d;
+    --edge: #ffffff30;
+  }
+}
