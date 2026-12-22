@@ -35,6 +35,7 @@ export default function Footer() {
         <nav aria-label="YGIS">
           <h2>YGIS</h2>
           <a href={galleryUrl("/about/")}>{t("About us")}</a>
+          <a href={galleryUrl("/roadmap/")}>{t("Our Roadmap")}</a>
           <a href={galleryUrl("/privacy/")}>{t("Privacy policy")}</a>
           <a href={galleryUrl("/contact/")}>{t("Contact us")}</a>
         </nav>

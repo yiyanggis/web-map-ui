@@ -4,7 +4,7 @@ import { useTranslation } from "../i18n.js";
 export function publicPage({ pathname, port }) {
   const games = { 5173: "/animals/", 5177: "/landmarks/", 5179: "/atlas/" };
   const section = pathname.split("/")[1];
-  const path = games[port] || (["animals", "landmarks", "atlas", "about", "games", "privacy", "contact"].includes(section)
+  const path = games[port] || (["animals", "landmarks", "atlas", "about", "roadmap", "games", "privacy", "contact"].includes(section)
     ? "/" + section + "/" : "/");
   return "https://ygismap.com" + path;
 }

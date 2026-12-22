@@ -1,9 +1,10 @@
+import DonationButton from "../components/DonationButton.jsx";
 import { BaseDialog } from "../components/dialogs/BaseDialog.jsx";
 import { useTranslation } from "../i18n.js";
 import { useState } from "react";
 
 /* The results pop-up. Uses the browser's built-in <dialog>, so Esc closes it and keyboard focus stays inside. */
-export default function FinishDialog({ title, placeholder = "Nickname", open, time, misses, message, canSave, onSave, onClose, onPlayAgain, nextLevel, onNext }) {
+export default function FinishDialog({ title, placeholder = "Nickname", open, time, misses, message, canSave, onSave, onClose, onPlayAgain, nextLevel, onNext, showDonation = false }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -24,6 +25,13 @@ export default function FinishDialog({ title, placeholder = "Nickname", open, ti
       dismissOnBackdrop footer={<>
         {nextLevel && <button disabled={busy} onClick={onNext}>{t("Next")} · {t(nextLevel.name)}</button>}
         <button className="secondary" onClick={onPlayAgain}>{t("Play again")}</button>
+        {showDonation && (
+          <section className="finish-support">
+            <h3>{t("Enjoy playing our games? Support our team")}</h3>
+            <p>{t("Optional donations for grown-ups only.")}</p>
+            <DonationButton />
+          </section>
+        )}
       </>}>
       <div className="stats">
         <div><span className="big">{time}</span><span className="lbl">{t("Time")}</span></div>

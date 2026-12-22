@@ -228,3 +228,16 @@ html[lang="zh-CN"] .pin .t { font-size: 13px; }
 }
 .zone-clue strong { display: block; color: var(--ok); margin-bottom: 4px; }
 .map .zone-clue a.leaflet-popup-close-button { color: var(--ink); }
+
+.finish-dialog .finish-support {
+  flex: 0 0 100%;
+  border-top: 1px solid var(--edge);
+  padding-top: 14px;
+  text-align: center;
+}
+.finish-support h3 { margin: 0; font-size: 1rem; line-height: 1.35; text-wrap: balance; }
+.finish-support p { margin: 4px 0 10px; font-size: .85rem; }
+@media (max-height: 600px) {
+  .finish-dialog .dialog-panel { display: block; max-height: none; }
+  .finish-dialog .dialog-body { overflow: visible; }
+}
