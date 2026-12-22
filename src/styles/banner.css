@@ -52,3 +52,13 @@
   .banner-controls .account { max-width: 112px; }
   .banner-controls .language-picker { padding-inline: 6px; }
 }
+
+.language-control { position: relative; }
+.language-control button { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.language-control img { width: 24px; height: 18px; border-radius: 2px; box-shadow: 0 0 0 1px #0002; }
+.language-options { position:absolute; top:calc(100% + 5px); right:0; z-index:2000; min-width:100%; width:max-content; background:#fff; padding:5px; border:1px solid #cdd7df; border-radius:14px; box-shadow:0 8px 22px #1234; }
+.language-options button { width:100%; min-height:44px; border:none; border-radius:9px; background:white; color:#18304b; padding:8px 14px; font:600 .95rem system-ui; justify-content:flex-start; cursor:pointer; }
+.language-options button:is(:hover,:focus-visible) { background:#edf4fb; }
+.language-options button[aria-pressed=true] { background:#dce9ff; color:#113d83; }
+
+.language-control .language-options button { box-shadow:none; transform:none; }

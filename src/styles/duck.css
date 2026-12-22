@@ -88,3 +88,8 @@
   .yg-art * { animation: none !important; }
   .yg-cheer .yg-wing { transform: rotate(-120deg); }
 }
+
+.yg-bubble { max-height: calc(100dvh - var(--duck-size) - 44px); overflow-y: auto; }
+.yg-lines button:last-child { grid-column: 1 / -1; }
+
+.yg-bubble .yg-actions button { padding:5px 4px; box-shadow:none; }

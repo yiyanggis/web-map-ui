@@ -1,0 +1,33 @@
+.ml-game { position:relative; isolation:isolate; overflow:hidden; background:var(--sea); }
+.ml-game .ml-canvas, .ml-game .ml-features { position:absolute; inset:0; }
+.ml-features { pointer-events:none; overflow:hidden; }
+.ml-features .country-name, .ml-game .ml-target, .ml-target svg, .ml-hint { position:absolute; }
+.ml-target svg { overflow:visible; }
+.ml-target .zone:not(.done,.hot,.guide-target) { fill:var(--ink); }
+.ml-game .maplibregl-ctrl-group button, .ml-game button.ml-reset {
+  min-height:0; height:29px; padding:0; box-shadow:none; border-radius:3px;
+}
+.ml-game .maplibregl-ctrl-group button:enabled:hover,
+.ml-game button.ml-reset:enabled:hover { background:#eee; color:#222; }
+.ml-game .ml-clue button.maplibregl-popup-close-button { min-height:26px; }
+.ml-target[data-interactive=true] .zone { pointer-events:all; cursor:pointer; }
+.ml-target[data-interactive=false] .t { pointer-events:none; cursor:default; }
+.ml-target .residents { left:0; top:0; }
+.ml-hint { background:#ffd3385c; border:3px solid #995000; }
+.ml-game .ml-layers, .ml-game button.ml-reset {
+  position:absolute; z-index:2; background:var(--chip,white); color:var(--ink);
+  box-shadow:0 0 0 2px #0002; border-radius:5px; padding:6px; font-size:14px;
+}
+.ml-game .ml-layers { top:10px; right:10px; max-width:65%; }
+.ml-layers summary { cursor:pointer; }
+.ml-layers select { max-width:100%; margin:5px 0; }
+.ml-layers label { display:block; }
+.ml-layers input { margin-right:4px; width:auto; }
+.ml-game button.ml-reset { left:10px; top:80px; padding:0; width:29px; height:29px; font-size:21px; }
+.ml-game .ml-clue { z-index:3; }
+.ml-game .ml-clue .maplibregl-popup-content {
+  background:var(--paper); color:var(--ink); font:600 14px/1.45 var(--round,system-ui);
+  padding:14px 26px 14px 14px; border-radius:12px; overflow-wrap:anywhere;
+}
+.ml-clue strong { display:block; margin-bottom:5px; color:var(--ok); }
+.ml-clue .maplibregl-popup-close-button { color:var(--ink); background:transparent; box-shadow:none; padding:4px; }

@@ -13,18 +13,23 @@
     "./account": "./src/components/Account.jsx",
     "./game": "./src/game/index.js",
     "./game.css": "./src/game/game.css",
-    "./i18n": "./src/i18n.js"
+    "./i18n": "./src/i18n.js",
+    "./maplibre": "./src/game/maplibre/MapLibreGameMap.jsx"
   },
   "peerDependencies": {
     "@react-oauth/google": "^0.13.5",
     "i18next": "^27.2.13",
     "leaflet": "^1.9.4",
+    "maplibre-gl": "^5.24.2",
     "react": "^18.3.0 || ^19.0.0",
     "react-i18next": "^18.0.3",
     "web-map-assets": "^0.1.0"
   },
   "peerDependenciesMeta": {
     "leaflet": {
+      "optional": true
+    },
+    "maplibre-gl": {
       "optional": true
     }
   },
@@ -38,6 +43,7 @@
     "i18next": "^27.2.15",
     "jsdom": "^27.4.0",
     "leaflet": "^1.9.4",
+    "maplibre-gl": "^5.24.2",
     "msw": "^2.15.0",
     "msw-storybook-addon": "^2.0.7",
     "react": "^18.3.1",
@@ -53,5 +59,8 @@
     "test:watch": "vitest tests",
     "storybook": "storybook dev --no-open -p 6006 -c tests/storybook",
     "build-storybook": "storybook build -c tests/storybook"
+  },
+  "dependencies": {
+    "flag-icons": "^7.9.0"
   }
 }

@@ -1,0 +1,11 @@
+.yg-donation {display:inline-flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.yg-donation .yg-donate {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  background:#ffc439;color:#102f59;border:0;box-shadow:none;border-radius:24px;
+  padding:10px 20px;min-height:44px;text-decoration:none;
+  font:700 .95rem/1.4 var(--round,system-ui);text-align:center;max-width:100%;
+}
+.yg-donate svg {flex:none}
+.yg-donation a.yg-donate:is(:hover,:focus-visible) {background:#ffda76;color:#102f59;text-decoration:none}
+.yg-donation button.yg-donate:disabled {background:#f4d898;color:#263b56;opacity:1;cursor:not-allowed;transform:none}
+.yg-donation small {font-size:.8rem}

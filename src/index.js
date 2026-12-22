@@ -8,3 +8,5 @@ export { AuthProvider, useAuth } from "./AuthProvider.jsx";
 
 export { Avatar, AvatarPicker } from "./components/Avatar.jsx";
 export { default as DuckMascot } from "./components/DuckMascot.jsx";
+
+export { default as DonationButton } from "./components/DonationButton.jsx";

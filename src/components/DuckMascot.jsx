@@ -34,7 +34,7 @@ function sing() {
   return audio;
 }
 
-export default function DuckMascot({ preview = false, message, motion = "default" }) {
+export default function DuckMascot({ preview = false, message, motion = "default", cue, muted = false }) {
   const { t } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -46,7 +46,59 @@ export default function DuckMascot({ preview = false, message, motion = "default
   const drag = useRef(null);
   const moved = useRef(false);
   const audio = useRef(null);
+//   const [talk, setTalk] = useState(false);
+//   const [failed, setFailed] = useState(false);
+  // Text bubbles and animation cues stay active while voice synthesis is disabled.
+  const [returning] = useState(() => {
+    try { return localStorage.getItem("yg-duck-visit") === "yes"; } catch { return false; }
+  });
+//   const utterance = useRef(null);
   const active = action?.name ?? motion;
+  const greeting = returning ? "Good to see you again!" : speech.default;
+  const phrase = action?.phrase || (active === "default" ? greeting : speech[active]);
+//   const supported = !!window.speechSynthesis && !!window.SpeechSynthesisUtterance;
+//   function silence() {
+//     if (!utterance.current) return;
+//     utterance.current = null;
+//     window.speechSynthesis.cancel();
+//   }
+//   function say(key) {
+//     if (!supported || muted) return;
+//     silence();
+//     setFailed(false);
+//     const line = new window.SpeechSynthesisUtterance(t(key));
+//     line.lang = ({ en:"en-US", ja:"ja-JP", es:"es-ES" })[i18n.language] || i18n.language;
+//     line.rate = 0.92;
+//     line.pitch = 1.12;
+//     const voices = window.speechSynthesis.getVoices();
+//     const voice = voices.find(v => v.lang === line.lang && v.localService)
+//       || voices.find(v => v.lang.split(/[-_]/)[0] === line.lang.split("-")[0] && v.localService);
+//     const matching = voice || voices.find(v => v.lang.split(/[-_]/)[0] === line.lang.split("-")[0]);
+//     if (voices.length && !matching) {
+//       setFailed(true);
+//       return;
+//     }
+//     if (matching) line.voice = matching;
+//     line.onend = line.onerror = e => {
+//       if (utterance.current !== line) return;
+//       utterance.current = null;
+//       if (e.type === "error") setFailed(true);
+//     };
+//     utterance.current = line;
+//     window.speechSynthesis.speak(line);
+//   }
+  useEffect(() => {
+    try { localStorage.setItem("yg-duck-visit", "yes"); } catch { /* private browsing */ }
+  }, []);
+  useEffect(() => {
+    if (!cue) return;
+    setAction({ name:cue.name, phrase:cue.phrase, key:cue.key });
+//     if (talk && !muted) say(cue.phrase);
+  }, [cue]);
+//   function previewLine(key) {
+//     setAction({ name:key === "Good to see you again!" ? "default" : "cheer", phrase:key, key:Date.now() });
+//     say(key);
+//   }
 
   useEffect(() => {
     const media = window.matchMedia?.(narrow);
@@ -70,7 +122,7 @@ export default function DuckMascot({ preview = false, message, motion = "default
 
   function perform(name) {
     if (audio.current?.state === "running") audio.current.close();
-    if (name === "cheer" && sound) audio.current = sing();
+    if (name === "cheer" && sound && !muted) audio.current = sing();
     setAction({ name, key: (action?.key || 0) + 1 });
   }
 
@@ -103,6 +155,7 @@ export default function DuckMascot({ preview = false, message, motion = "default
     setOffset(null);
   }
   function close() {
+//     silence();
     setOpen(false);
     trigger.current.focus();
   }
@@ -118,14 +171,36 @@ export default function DuckMascot({ preview = false, message, motion = "default
       aria-expanded={open} aria-controls={open ? id : undefined}
       onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}
       onLostPointerCapture={stop} onClick={e => {
-        if (!moved.current || e.detail === 0) setOpen(!open);
+        if (!moved.current || e.detail === 0) {
+//           if (open) silence();
+//           else if (talk) say(phrase);
+          setOpen(!open);
+        }
         moved.current = false;
       }}>
       <DuckArt key={action?.key ?? motion} motion={active} />
     </button>
     {open && <div className="yg-bubble" id={id}>
       <button className="yg-close" type="button" aria-label={t("Close")} onClick={close}>×</button>
-      <p aria-live="polite">{message ?? t(speech[active])}</p>
+      <p aria-live="polite">{message ?? t(phrase)}</p>
+      {/* Voice preview disabled.
+      {!message && <>
+        <div className="yg-actions">
+          <button type="button" disabled={muted || !supported} onClick={() => say(phrase)}>▶ {t("Listen")}</button>
+          <label><input type="checkbox" disabled={muted || !supported} checked={talk}
+            onChange={e => {
+              setTalk(e.target.checked);
+              if (e.target.checked) say(greeting);
+              else silence();
+            }}/>{t("Speak during play")}</label>
+        </div>
+        {(!supported || failed) && <small role="status">{t("Voice unavailable")}</small>}
+        {preview && <div className="yg-actions yg-lines">
+          {["Good job!", "Well done!", "Good to see you again!"].map(key =>
+            <button type="button" key={key} onClick={() => previewLine(key)}>{t(key)}</button>)}
+        </div>}
+      </>}
+      */}
       {preview && <>
         <div className="yg-actions">{Object.entries(moves).map(([name, label]) =>
           <button key={name} type="button" aria-pressed={active === name} onClick={()=>perform(name)}>{t(label)}</button>

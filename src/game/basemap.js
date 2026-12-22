@@ -2,27 +2,7 @@ import i18n, { layerLabel } from "../i18n.js";
 import L from "leaflet";
 import countriesUrl from "web-map-assets/maps/countries.geojson?url";
 
-const key = "map-games.basemap";
-const choices = ["osm", "countries"];
-
-async function preferredMap(controller) {
-  try {
-    const saved = localStorage.getItem(key);
-    if (choices.includes(saved)) return { id: saved };
-  } catch { /* Storage can be disabled. */ }
-
-  const timeout = setTimeout(() => controller.abort(), 1800);
-  try {
-    const response = await fetch("/api/map-preference", {
-      signal: controller.signal, cache: "no-store", credentials: "omit"
-    });
-    if (response.ok && (await response.json()).basemap === "countries") {
-      return { id: "countries", suggested: true };
-    }
-  } catch { /* Static deployments can run without the country lookup. */ }
-  finally { clearTimeout(timeout); }
-  return { id: "osm" };
-}
+import { preferredMap, rememberMap } from "./mapPreference.js";
 
 function countryLayer(map, data) {
   const pane = map.createPane("countries");
@@ -86,7 +66,7 @@ export function setupBasemap(map, control, report) {
     selected = id;
     if (remember) {
       suggestion = false;
-      try { localStorage.setItem(key, id); } catch { /* Keep the in-page choice. */ }
+      rememberMap(id);
     }
     const local = id === "countries";
     map.removeLayer(local ? tiles : countries);

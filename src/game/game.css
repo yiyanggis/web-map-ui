@@ -211,8 +211,11 @@ button:enabled:active { transform: translateY(2px); }
 .map-suggestion { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .9rem; }
 .map-suggestion button { font-size: .85rem; }
 
-html[lang="en"] .map-layer-label[lang="zh-CN"],
-html[lang="zh-CN"] .map-layer-label[lang="en"] { display: none; }
+.map-layer-label { display: none; }
+html[lang="en"] .map-layer-label[lang="en"],
+html[lang="zh-CN"] .map-layer-label[lang="zh-CN"],
+html[lang="ja"] .map-layer-label[lang="ja"],
+html[lang="es"] .map-layer-label[lang="es"] { display: inline; }
 html[lang="zh-CN"] .pin .t { font-size: 13px; }
 
 .pin .t { pointer-events: auto; cursor: pointer; }
