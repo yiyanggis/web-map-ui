@@ -38,7 +38,7 @@ export default function DuckMascot({ preview = false, message, motion = "default
   const { t } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [corner, setCorner] = useState("bottom-left");
+  const [corner, setCorner] = useState("bottom-right");
   const [offset, setOffset] = useState(null);
   const [action, setAction] = useState(null);
   const [sound, setSound] = useState(false);
@@ -53,7 +53,7 @@ export default function DuckMascot({ preview = false, message, motion = "default
     function reset() {
       drag.current = null;
       setOffset(null);
-      if (media?.matches) setCorner("bottom-left");
+      if (media?.matches) setCorner("bottom-right");
     }
     media?.addEventListener("change", reset);
     return () => {

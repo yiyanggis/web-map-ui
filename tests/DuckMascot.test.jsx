@@ -23,6 +23,7 @@ test("snap to a corner without toggling, then lock on a narrow screen", () => {
   try {
     render(<DuckMascot message="Hello" />);
     const duck = screen.getByRole("button", { name: "Duck guide" });
+    expect(duck.parentElement.dataset.corner).toBe("bottom-right");
     duck.setPointerCapture = vi.fn();
     const drag = () => {
       fireEvent.pointerDown(duck, { isPrimary: true, pointerId: 8, button: 0, clientX: 40, clientY: 650 });
@@ -36,7 +37,7 @@ test("snap to a corner without toggling, then lock on a narrow screen", () => {
     media.matches = true;
     act(() => media.dispatchEvent(new Event("change")));
     drag();
-    expect(duck.parentElement.dataset.corner).toBe("bottom-left");
+    expect(duck.parentElement.dataset.corner).toBe("bottom-right");
     expect(duck.setPointerCapture).toHaveBeenCalledTimes(1);
     fireEvent.click(duck);
     expect(screen.getByText("Hello")).toBeVisible();

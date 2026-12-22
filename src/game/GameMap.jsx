@@ -40,6 +40,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
   }
 
   useImperativeHandle(ref, () => ({
+    openZoneHint(id) { zones.current[id]?.showClue(); },
     closeZoneHint() { popup.current?.close(); },
     zoneAt(clientX, clientY) {
       const m = map.current;
@@ -128,9 +129,11 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       content.setAttribute("role", "status");
       const heading = L.DomUtil.create("strong", "", content);
       const message = L.DomUtil.create("div", "", content);
+      function showClue() {
+        if (!disableHints) clue.setLatLng(c).setContent(content).openOn(m);
+      }
       function activateZone() {
-        if (zonePress.current?.(id) || disableHints) return;
-        clue.setLatLng(c).setContent(content).openOn(m);
+        if (!zonePress.current?.(id)) showClue();
       }
       if (!interactive) {
         label.style.pointerEvents = "none";
@@ -149,7 +152,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
           }
         });
       }
-      zones.current[id] = { c, members, shared, target, row, label, labelSide, slots, pin, heading, message };
+      zones.current[id] = { c, members, shared, target, row, label, labelSide, slots, pin, heading, message, showClue };
     }
 
     function sizeTargets() {
