@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import DuckMascot from "../src/components/DuckMascot.jsx";
 import LanguagePicker from "../src/components/LanguagePicker.jsx";
 import i18n, { layerLabel } from "../src/i18n.js";
@@ -31,5 +31,23 @@ test("language selection, layer labels and silent duck reactions", async () => {
     document.cookie="map-games-language=; Max-Age=0; Path=/";
     await i18n.changeLanguage("en");
     vi.unstubAllGlobals();
+  }
+});
+
+test("Safari moving focus to a focusable page root keeps the language menu open", async () => {
+  try {
+    render(<><div tabIndex={-1} data-testid="root"><LanguagePicker/></div><button>Elsewhere</button></>);
+    fireEvent.click(screen.getByLabelText(/Language/));
+    // Tapping an option in Safari focuses the nearest focusable ancestor, then clicks.
+    act(() => screen.getByTestId("root").focus());
+    fireEvent.click(screen.getByText("Español"));
+    expect(i18n.language).toBe("es");
+    expect(screen.queryByRole("group")).toBeNull();
+    fireEvent.click(screen.getByLabelText(/Idioma/));
+    act(() => screen.getByText("Elsewhere").focus());
+    expect(screen.queryByRole("group")).toBeNull();
+  } finally {
+    document.cookie="map-games-language=; Max-Age=0; Path=/";
+    await i18n.changeLanguage("en");
   }
 });

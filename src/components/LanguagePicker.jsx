@@ -35,8 +35,14 @@ export default function LanguagePicker() {
     const index = (buttons.indexOf(e.target) + step + buttons.length) % buttons.length;
     buttons[e.key === "Home" ? 0 : e.key === "End" ? buttons.length - 1 : index].focus();
   }
+  function leave(e) {
+    const next = e.relatedTarget;
+    // Safari does not focus tapped buttons: focus moves to a focusable ancestor such as
+    // #root[tabindex="-1"]. Closing then would remove the option before its click fires.
+    if (next && !e.currentTarget.contains(next) && !next.contains(e.currentTarget)) setOpen(false);
+  }
   return <div className="language-control" ref={root} onKeyDown={navigate}
-    onBlur={e => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+    onBlur={leave}>
     <button type="button" ref={trigger} className="language-picker" aria-expanded={open}
       aria-label={t("Language") + " · " + languages[current]} onClick={() => setOpen(!open)}>
       {label(current)} <span aria-hidden="true">{open ? "⌃" : "⌄"}</span>
