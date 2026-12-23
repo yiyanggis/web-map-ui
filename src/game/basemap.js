@@ -52,7 +52,7 @@ function countryLayer(map, data) {
   return layer;
 }
 
-export function setupBasemap(map, control, report) {
+export function setupBasemap(map, control, report, progress) {
   const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 6 });
   const countries = L.layerGroup();
   const lookup = new AbortController();
@@ -61,6 +61,16 @@ export function setupBasemap(map, control, report) {
   let selected;
   let loading = false;
   let suggestion = false;
+
+  let tileFailed = false;
+  tiles.on("loading", () => {
+    tileFailed = false;
+    if (!disposed && selected === "osm") progress?.("osm");
+  });
+  tiles.on("tileerror", () => { tileFailed = true; });
+  tiles.on("load", () => {
+    if (!disposed && selected === "osm") progress?.(tileFailed ? "partial" : "base");
+  });
 
   function activate(id, remember = false) {
     selected = id;
@@ -75,13 +85,16 @@ export function setupBasemap(map, control, report) {
     report({ id, suggested: suggestion, choose: choice => activate(choice, true) });
     if (local && !loading) {
       loading = true;
+      progress?.("countries");
       fetch(countriesUrl, { signal: download.signal })
         .then(response => {
           if (!response.ok) throw new Error("Country map unavailable");
           return response.json();
         })
         .then(data => {
-          if (!disposed) countries.addLayer(countryLayer(map, data));
+          if (disposed) return;
+          countries.addLayer(countryLayer(map, data));
+          if (selected === "countries") progress?.("base");
         })
         .catch(() => {
           if (disposed) return;

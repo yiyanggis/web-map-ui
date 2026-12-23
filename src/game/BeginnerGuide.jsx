@@ -4,17 +4,20 @@ import { BaseDialog } from "../components/dialogs/BaseDialog.jsx";
 import Tray from "./Tray.jsx";
 import "./beginner-guide.css";
 
-export function useBeginnerGuide(game, alwaysAsk = import.meta.env.DEV) {
+export function useBeginnerGuide(game, preview = import.meta.env.DEV) {
   const key = "ygis.guide." + game;
   const [phase, setPhase] = useState(() => {
-    if (alwaysAsk) return "ask";
-    try { return localStorage.getItem(key) ? null : "ask"; }
+    try {
+      const choice = localStorage.getItem(key);
+      if (choice === "solo") return null;
+      return preview || !choice ? "ask" : null;
+    }
     catch { return "ask"; }
   });
 
   function choose(accepted) {
-    if (!alwaysAsk) {
-      try { localStorage.setItem(key, "seen"); }
+    if (!accepted || !preview) {
+      try { localStorage.setItem(key, accepted ? "seen" : "solo"); }
       catch { /* Private browsing can disable storage. */ }
     }
     setPhase(accepted ? "play" : null);

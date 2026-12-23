@@ -13,7 +13,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("production remembers either answer separately for each game, development always asks", () => {
+test("production remembers either answer separately for each game, development respects the solo choice", () => {
   for (const [game, accepted] of [["animals", false], ["landmarks", true]]) {
     const first = renderHook(() => useBeginnerGuide(game, false));
     expect(first.result.current.asking).toBe(true);
@@ -21,8 +21,19 @@ test("production remembers either answer separately for each game, development a
     expect(first.result.current.active).toBe(accepted);
     first.unmount();
     expect(renderHook(() => useBeginnerGuide(game, false)).result.current.asking).toBe(false);
-    expect(renderHook(() => useBeginnerGuide(game, true)).result.current.asking).toBe(true);
+    expect(renderHook(() => useBeginnerGuide(game, true)).result.current.asking).toBe(accepted);
   }
+});
+
+test("playing solo in development suppresses future prompts but allows manual help", () => {
+  const first = renderHook(() => useBeginnerGuide("animals", true));
+  act(() => first.result.current.choose(false));
+  first.unmount();
+  const next = renderHook(() => useBeginnerGuide("animals", true));
+  expect(next.result.current.asking).toBe(false);
+  act(() => next.result.current.start());
+  expect(next.result.current.active).toBe(true);
+  expect(renderHook(() => useBeginnerGuide("landmarks", true)).result.current.asking).toBe(true);
 });
 
 test("guide highlights the hint, waits to allow dragging, and restores the tray on skip", () => {

@@ -3,19 +3,48 @@ import { BaseDialog } from "../components/dialogs/BaseDialog.jsx";
 import { useTranslation } from "../i18n.js";
 import { useState } from "react";
 
+function ProfileShare({ user, busy, save }) {
+  const { t } = useTranslation();
+  const key = "ygis.animals.share-time." + user.id;
+  // Preview the same display name the leaderboard accepts.
+  const name = (user.name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 20);
+  const [agreed, setAgreed] = useState(() => {
+    try { return localStorage.getItem(key) === "yes"; }
+    catch { return false; }
+  });
+
+  function remember(checked) {
+    setAgreed(checked);
+    try {
+      if (checked) localStorage.setItem(key, "yes");
+      else localStorage.removeItem(key);
+    } catch { /* Private browsing can disable storage. */ }
+  }
+
+  return <div className="profile-share">
+    <label>
+      <input type="checkbox" checked={agreed} disabled={busy}
+        onChange={event => remember(event.target.checked)} />
+      {t("I agree to share my time and misses as {{name}} on the public leaderboard.", { name })}
+    </label>
+    <button type="button" disabled={busy || !agreed || !name}
+      onClick={() => { if (agreed) save(name); }}>{t("Share my time")}</button>
+  </div>;
+}
+
 /* The results pop-up. Uses the browser's built-in <dialog>, so Esc closes it and keyboard focus stays inside. */
-export default function FinishDialog({ title, placeholder = "Nickname", open, time, misses, message, canSave, onSave, onClose, onPlayAgain, nextLevel, onNext, showDonation = false }) {
+export default function FinishDialog({ title, placeholder = "Nickname", open, time, misses, message, canSave, scoreUser, onSave, onClose, onPlayAgain, nextLevel, onNext, showDonation = false }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
 
-  async function save() {
-    if (!name.trim() || busy) return;
+  async function save(displayName = name) {
+    if (!displayName.trim() || busy) return;
     setBusy(true);
     setError("");
-    try { await onSave(name.trim()); }
+    try { await onSave(displayName.trim()); }
     catch { setError(t("Could not save your score.")); }
     setBusy(false);
   }
@@ -38,7 +67,10 @@ export default function FinishDialog({ title, placeholder = "Nickname", open, ti
         <div><span className="big">{misses}</span><span className="lbl">{t(misses === 1 ? "Miss" : "Misses")}</span></div>
       </div>
       <p className="msg">{error || message}</p>
-      {canSave && (
+      {canSave && scoreUser?.id && (
+        <ProfileShare key={scoreUser.id} user={scoreUser} busy={busy} save={save} />
+      )}
+      {canSave && !scoreUser?.id && (
         <div className="row">
           <input data-initial-focus aria-label={t(placeholder)}
             value={name}
@@ -48,7 +80,7 @@ export default function FinishDialog({ title, placeholder = "Nickname", open, ti
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => !e.nativeEvent.isComposing && e.key === "Enter" && save()}
           />
-          <button onClick={save} disabled={busy}>{t("Save my time")}</button>
+          <button onClick={() => save()} disabled={busy}>{t("Save my time")}</button>
         </div>
       )}
     </BaseDialog>

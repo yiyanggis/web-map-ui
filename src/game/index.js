@@ -11,3 +11,5 @@ export { formatTime } from "./format.js";
 
 export { useGameSounds } from "./useGameSounds.js";
 export { default as GameAbout } from "./GameAbout.jsx";
+
+export { default as FlightLoader } from "../components/FlightLoader.jsx";

@@ -1,4 +1,9 @@
 {
+  "Share my time": "タイムを公開する",
+  "I agree to share my time and misses as {{name}} on the public leaderboard.": "みんなが見られるランキングに「{{name}}」の名前でタイムとミスの数をのせることに同意します。",
+  "Follow us": "フォローしてね",
+  "Follow us on {{network}}": "{{network}}でフォローしてね",
+  "{{network}} · Coming soon": "{{network}} · 準備中",
   "Reset map": "地図をもとに戻す",
   "This map requires WebGL.": "この地図にはWebGLが必要です。",
   "Duck guide": "アヒルのガイド",

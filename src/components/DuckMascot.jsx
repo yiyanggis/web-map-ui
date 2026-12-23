@@ -34,7 +34,7 @@ function sing() {
   return audio;
 }
 
-export default function DuckMascot({ preview = false, message, motion = "default", cue, muted = false }) {
+export default function DuckMascot({ preview = false, message, motion = "default", announcement, onPreviewFact, cue, muted = false }) {
   const { t } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -154,35 +154,42 @@ export default function DuckMascot({ preview = false, message, motion = "default
     drag.current = null;
     setOffset(null);
   }
+  const expanded = open || !!announcement;
   function close() {
+    announcement?.onDismiss();
 //     silence();
     setOpen(false);
     trigger.current.focus();
   }
   return <div className="yg-duck" data-corner={corner} style={offset}
     onKeyDown={e => {
-      if (e.key === "Escape" && open) close();
+      if (e.key === "Escape" && expanded) close();
       if (e.target !== trigger.current || window.matchMedia?.(narrow).matches) return;
       const [row, col] = corner.split("-");
       const next = {ArrowUp:"top-"+col, ArrowDown:"bottom-"+col, ArrowLeft:row+"-left", ArrowRight:row+"-right"}[e.key];
       if (next) { e.preventDefault(); setCorner(next); }
     }}>
     <button type="button" ref={trigger} className="yg-duck-trigger" aria-label={t("Duck guide")}
-      aria-expanded={open} aria-controls={open ? id : undefined}
+      aria-expanded={expanded} aria-controls={expanded ? id : undefined}
       onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop}
       onLostPointerCapture={stop} onClick={e => {
         if (!moved.current || e.detail === 0) {
 //           if (open) silence();
 //           else if (talk) say(phrase);
-          setOpen(!open);
+          if (announcement) close();
+          else setOpen(!open);
         }
         moved.current = false;
       }}>
       <DuckArt key={action?.key ?? motion} motion={active} />
     </button>
-    {open && <div className="yg-bubble" id={id}>
+    {expanded && <div className="yg-bubble" id={id}>
       <button className="yg-close" type="button" aria-label={t("Close")} onClick={close}>×</button>
-      <p aria-live="polite">{message ?? t(phrase)}</p>
+      <p aria-live="polite">{announcement?.content ?? message ?? t(phrase)}</p>
+      {announcement && <button className="yg-discover" type="button" onClick={() => {
+        setOpen(false);
+        announcement.onExplore();
+      }}>{announcement.label}</button>}
       {/* Voice preview disabled.
       {!message && <>
         <div className="yg-actions">
@@ -201,7 +208,11 @@ export default function DuckMascot({ preview = false, message, motion = "default
         </div>}
       </>}
       */}
-      {preview && <>
+      {preview && !announcement && <>
+        {onPreviewFact && <button type="button" className="yg-discover" onClick={() => {
+          setOpen(false);
+          onPreviewFact();
+        }}>Fun fact (dev)</button>}
         <div className="yg-actions">{Object.entries(moves).map(([name, label]) =>
           <button key={name} type="button" aria-pressed={active === name} onClick={()=>perform(name)}>{t(label)}</button>
         )}</div>

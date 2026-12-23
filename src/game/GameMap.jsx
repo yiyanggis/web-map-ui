@@ -4,7 +4,7 @@ import L from "leaflet";
 import { setupBasemap } from "./basemap.js";
 
 // Circular targets accept one item. Shared targets accept several in any order.
-const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, disableHints = false, renderSvg, targetLabel, collapsed = false, onZonePress, addOverlay }, ref) {
+const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, disableHints = false, renderSvg, targetLabel, collapsed = false, onZonePress, onMapProgress, addOverlay }, ref) {
   const { t } = useTranslation();
   const [base, setBase] = useState(null);
   const el = useRef(null);
@@ -14,6 +14,8 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
   const zones = useRef({});
   const popup = useRef(null);
   const hot = useRef(null);
+  const progress = useRef(onMapProgress);
+  progress.current = onMapProgress;
   const zonePress = useRef(onZonePress);
   zonePress.current = onZonePress;
   const interactive = !disableHints || !!onZonePress;
@@ -77,7 +79,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
     const zoneLayer = L.layerGroup().addTo(m);
     controls.current = L.control.layers({}, { [layerLabel(targetLabel)]: zoneLayer }, { collapsed, position: "topright" }).addTo(m);
 
-    const disposeBase = setupBasemap(m, controls.current, setBase);
+    const disposeBase = setupBasemap(m, controls.current, setBase, stage => progress.current?.(stage));
     layer.current = zoneLayer;
     m.on("overlayadd", sync);
 
@@ -191,6 +193,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
     }
     m.on("zoomend", sizeTargets);
     sync();
+    progress.current?.("zones");
     return () => { clue.close(); m.off("zoomend", sizeTargets); };
   }, [level, targetLabel, collapsed, disableHints, interactive]);
 

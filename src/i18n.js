@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import en from "./en.json";
 import chinese from "./zh-CN.json";
 
 import duckChinese from "./duck-zh.json";
@@ -17,7 +18,7 @@ const initial = preference() || Object.keys(languages).find(code => code.split("
 i18n.use(initReactI18next).init({
   lng: initial, fallbackLng: "en", load: "currentOnly",
   keySeparator: false, nsSeparator: false,
-  resources: { ja: { translation: ja }, es: { translation: es }, en: { translation: {} }, "zh-CN": { translation: { ...duckChinese, ...chinese } } },
+  resources: { ja: { translation: ja }, es: { translation: es }, en: { translation: en }, "zh-CN": { translation: { ...duckChinese, ...chinese } } },
   interpolation: { escapeValue: false }
 });
 

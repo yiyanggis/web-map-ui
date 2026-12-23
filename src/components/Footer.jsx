@@ -1,5 +1,5 @@
 import DonationButton from "./DonationButton.jsx";
-import SocialShare from "./SocialShare.jsx";
+import FollowUs from "./FollowUs.jsx";
 import FeedbackDialog from "./dialogs/FeedbackDialog.jsx";
 import { useTranslation } from "../i18n.js";
 import logo from "web-map-assets/images/shared/ygis.svg?no-inline";
@@ -25,7 +25,7 @@ export default function Footer() {
         <div className="footer-brand">
           <a href={galleryUrl("/")}><img src={logo} alt="YGIS Maps" /></a>
           <p>{t("Explore the world, one map at a time.")}</p>
-          <SocialShare />
+          <FollowUs />
         </div>
         <nav aria-label={t("Explore")}>
           <h2>{t("Explore")}</h2>
@@ -53,7 +53,7 @@ export default function Footer() {
         <DonationButton />
       </section>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} YGIS Maps · v0.1.0-preview.1</span>
+        <span>© {new Date().getFullYear()} YGIS Maps · v0.1.0 - alpha</span>
         <a href="#root">{t("Back to top")} <span aria-hidden="true">↑</span></a>
       </div>
     </footer>

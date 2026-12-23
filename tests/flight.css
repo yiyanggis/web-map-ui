@@ -1,0 +1,4 @@
+main {min-height:100dvh;display:grid;place-content:center;justify-items:center;background:#e5f3f0;color:#163754;font:16px "Segoe UI",sans-serif}
+footer {margin-top:22px}
+button {border:0;background:none;color:#20596a;font:bold 14px system-ui;cursor:pointer;padding:10px 16px}
+button:disabled {opacity:.45}

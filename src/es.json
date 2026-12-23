@@ -1,4 +1,9 @@
 {
+  "Share my time": "Compartir mi tiempo",
+  "I agree to share my time and misses as {{name}} on the public leaderboard.": "Acepto compartir mi tiempo y mis errores con el nombre {{name}} en la clasificación pública.",
+  "Follow us": "Síguenos",
+  "Follow us on {{network}}": "Síguenos en {{network}}",
+  "{{network}} · Coming soon": "{{network}} · Próximamente",
   "Reset map": "Volver a la vista inicial",
   "This map requires WebGL.": "Este mapa necesita WebGL.",
   "Duck guide": "Pato guía",
