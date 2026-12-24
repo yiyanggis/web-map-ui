@@ -31,3 +31,5 @@
 }
 .ml-clue strong { display:block; margin-bottom:5px; color:var(--ok); }
 .ml-clue .maplibregl-popup-close-button { color:var(--ink); background:transparent; box-shadow:none; padding:4px; }
+/* Hidden names can still be reached with the keyboard. */
+.ml-target .t.quiet:not(:focus-visible) { opacity:0; pointer-events:none; }

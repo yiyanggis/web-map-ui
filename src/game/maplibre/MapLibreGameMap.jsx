@@ -6,11 +6,11 @@ import { setupBackground, countryLabels } from "./basemap.js";
 import { projectZone, hitTest, boundsFor } from "./geometry.js";
 import "./map.css";
 
-function Target({ shape, placed, renderSvg, hot, guided, press, disabled, t }) {
+function Target({ shape, placed, renderSvg, hot, guided, alone, quiet, press, disabled, t }) {
   const { zone, x, y, rx, ry, size, shared } = shape;
   const done = zone.members.every(m => placed[m.id]);
   const place = t(zone.l);
-  const side = zone.labelSide;
+  const side = alone ? "" : zone.labelSide; // A single name has room below its own circle.
   const label = side === "left" || side === "right"
     ? { left: (side === "left" ? -1 : 1) * (rx + 4), top: 0, transform: side === "left" ? "translate(-100%,-50%)" : "translateY(-50%)" }
     : { top: side === "above" ? -ry - 21 : ry + 3 };
@@ -25,7 +25,7 @@ function Target({ shape, placed, renderSvg, hot, guided, press, disabled, t }) {
       {zone.members.map(({id}) => placed[id]?.icon &&
         <span className="resident" key={id} dangerouslySetInnerHTML={{__html:renderSvg(placed[id].icon,true)}}/>)}
     </div>
-    <span className="t" style={label} role={press ? "button" : undefined} tabIndex={press ? 0 : undefined}
+    <span className={quiet ? "t quiet" : "t"} style={label} role={press ? "button" : undefined} tabIndex={press ? 0 : undefined}
       aria-label={disabled ? place : t("Hint for {{place}}",{place})} onClick={press}
       onKeyDown={e => {
         if (press && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); press(); }
@@ -42,7 +42,8 @@ function HintRegion({ map, hint }) {
 const empty = {};
 const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   level, items, placed = empty, renderSvg, targetLabel, collapsed = false, hint, guideZone,
-  disableHints = false, onZonePress, addOverlay, initialBasemap, scene = false
+  disableHints = false, onZonePress, addOverlay, initialBasemap, scene = false,
+  nameZoom, mainZone // Below zoom nameZoom only the name of mainZone is shown, so names do not overlap.
 }, ref) {
   const {t, i18n} = useTranslation();
   const host = useRef(null);
@@ -151,6 +152,7 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   },[map,visible,disableHints,clue,level,items,placed,t]);
 
   const interactive = !disableHints || !!onZonePress;
+  const far = !!map && map.getZoom() < nameZoom;
   return <>
     <div className={scene ? "map ml-game ml-scene" : "map ml-game"}>
       <div className="ml-canvas" ref={host}/>
@@ -164,7 +166,7 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
             const id = shape.zone.id;
             const press = () => { if (!onZonePress?.(id) && !disableHints) setClue(id); };
             return <Target key={id} {...{shape,placed,renderSvg,t}} hot={hot===id}
-              guided={guideZone===id} disabled={disableHints} press={interactive ? press : undefined}/>;
+              guided={guideZone===id} alone={far} quiet={far && id !== mainZone} disabled={disableHints} press={interactive ? press : undefined}/>;
           })}
         </div>
         <button className="ml-reset" type="button" onClick={reset} title={t("Reset map")} aria-label={t("Reset map")}>⌂</button>
