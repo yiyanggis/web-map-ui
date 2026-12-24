@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "../i18n.js";
+import { readLine, stopReading } from "../speech.js";
 import DuckArt from "./DuckArt.jsx";
 import "../styles/duck.css";
 
@@ -34,7 +35,9 @@ function sing() {
   return audio;
 }
 
-export default function DuckMascot({ preview = false, message, motion = "default", announcement, onPreviewFact, cue, muted = false }) {
+/* voice(phrase) is optional: it finds the recording of an untranslated phrase, as { src, rate }.
+   The duck then says its greeting when opened and its phrase on every cue, unless muted. */
+export default function DuckMascot({ preview = false, message, motion = "default", announcement, onPreviewFact, cue, voice, muted = false }) {
   const { t } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -90,6 +93,18 @@ export default function DuckMascot({ preview = false, message, motion = "default
   useEffect(() => {
     try { localStorage.setItem("yg-duck-visit", "yes"); } catch { /* private browsing */ }
   }, []);
+  function say(line) {
+    const clip = !muted && voice?.(line);
+    if (clip) readLine(trigger, { src: clip.src, clipRate: clip.rate });
+  }
+  useEffect(() => { if (muted || !voice) stopReading(trigger); }, [muted, voice]);
+  useEffect(() => () => stopReading(trigger), []);
+  useEffect(() => {
+    if (!cue || !voice || muted) return;
+    // Leave a moment for the game's own sound effect.
+    const timer = setTimeout(() => say(cue.phrase), 450);
+    return () => clearTimeout(timer);
+  }, [cue]);
   useEffect(() => {
     if (!cue) return;
     setAction({ name:cue.name, phrase:cue.phrase, key:cue.key });
@@ -158,6 +173,7 @@ export default function DuckMascot({ preview = false, message, motion = "default
   function close() {
     announcement?.onDismiss();
 //     silence();
+    stopReading(trigger);
     setOpen(false);
     trigger.current.focus();
   }
@@ -177,7 +193,11 @@ export default function DuckMascot({ preview = false, message, motion = "default
 //           if (open) silence();
 //           else if (talk) say(phrase);
           if (announcement) close();
-          else setOpen(!open);
+          else {
+            if (open) stopReading(trigger);
+            else if (!message) say(phrase);
+            setOpen(!open);
+          }
         }
         moved.current = false;
       }}>

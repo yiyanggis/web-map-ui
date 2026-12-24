@@ -1,0 +1,9 @@
+button.yg-read-aloud {
+  font:700 1rem var(--round,system-ui);
+  background:var(--chip,white);color:var(--ink,#193754);
+  border:2px solid var(--edge,#19375424);border-radius:var(--control-radius,14px);
+  min-height:44px;padding:8px 16px;cursor:pointer;
+}
+button.yg-read-aloud:hover {background:var(--sky,#eaf1f7)}
+button.yg-read-aloud:focus-visible {outline:3px solid var(--accent,#b53c20);outline-offset:2px}
+button.yg-read-aloud[data-compact] {flex:none;width:44px;padding:0}

@@ -1,10 +1,13 @@
 import { useTranslation, layerLabel } from "../i18n.js";
 import { forwardRef, memo, useState, useEffect, useImperativeHandle, useRef } from "react";
+import { createPortal } from "react-dom";
 import L from "leaflet";
+import ReadAloud from "../components/ReadAloud.jsx";
 import { setupBasemap } from "./basemap.js";
 
+// readAloud(text) is optional. It returns ReadAloud props for an untranslated clue, and adds a button to the clue bubble.
 // Circular targets accept one item. Shared targets accept several in any order.
-const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, disableHints = false, renderSvg, targetLabel, collapsed = false, onZonePress, onMapProgress, addOverlay }, ref) {
+const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, disableHints = false, renderSvg, targetLabel, collapsed = false, onZonePress, onMapProgress, addOverlay, readAloud }, ref) {
   const { t } = useTranslation();
   const [base, setBase] = useState(null);
   const el = useRef(null);
@@ -14,6 +17,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
   const zones = useRef({});
   const popup = useRef(null);
   const hot = useRef(null);
+  const [bubble, setBubble] = useState(null);   // the open clue: { id, tools }
   const progress = useRef(onMapProgress);
   progress.current = onMapProgress;
   const zonePress = useRef(onZonePress);
@@ -24,6 +28,13 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
 
   function isFull(zone) {
     return zone.members.every(({ id }) => placedRef.current[id]);
+  }
+
+  // The clue for a zone, before translation. Null when there is nothing left to find.
+  function clueFor(id) {
+    if (!items) return level.zones[id].areaHint || null;
+    const item = items.find(entry => entry.zoneId === id && !placed[entry.id]);
+    return item ? item.hint?.clue || item.desc || item.range || level.zones[id].l : null;
   }
 
   function sync() {
@@ -103,6 +114,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
     const group = layer.current;
     const clue = L.popup({ className: "zone-clue", maxWidth: Math.min(230, m.getSize().x - 70), offset: [0, -12] });
     popup.current = clue;
+    clue.on("remove", () => setBubble(null));
     group.clearLayers();
     zones.current = {};
     hot.current = null;
@@ -127,12 +139,16 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
         icon: L.divIcon({ className: "pinw", iconSize: [0, 0], html: pinContent }),
         interactive: false, keyboard: false
       });
-      const content = L.DomUtil.create("div");
+      const box = L.DomUtil.create("div");
+      const content = L.DomUtil.create("div", "", box);
+      const tools = L.DomUtil.create("div", "clue-tools", box);
       content.setAttribute("role", "status");
       const heading = L.DomUtil.create("strong", "", content);
       const message = L.DomUtil.create("div", "", content);
       function showClue() {
-        if (!disableHints) clue.setLatLng(c).setContent(content).openOn(m);
+        if (disableHints) return;
+        clue.setLatLng(c).setContent(box).openOn(m);
+        setBubble({ id, tools });
       }
       function activateZone() {
         if (!zonePress.current?.(id)) showClue();
@@ -219,15 +235,8 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       if (disableHints) { zone.label.setAttribute("aria-label", place); continue; }
       zone.label.setAttribute("aria-label", t("Hint for {{place}}", { place }));
       zone.heading.textContent = place;
-      const areaHint = level.zones[id].areaHint;
-      if (!items) {
-        zone.message.textContent = areaHint ? t(areaHint) : "";
-        continue;
-      }
-      const item = items.find(entry => entry.zoneId === id && !placed[entry.id]);
-      zone.message.textContent = item
-        ? t(item.hint?.clue || item.desc || item.range || place)
-        : t("You matched everything here!");
+      const clue = clueFor(id);
+      zone.message.textContent = clue ? t(clue) : items ? t("You matched everything here!") : "";
     }
     for (const [selector, key] of [
       [".leaflet-control-zoom-in", "Zoom in"],
@@ -242,6 +251,9 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
     }
     if (popup.current?.isOpen()) popup.current.update();
   }, [level, items, placed, t, targetLabel, collapsed, disableHints]);
+
+  // The bubble grew by a button, so place it again.
+  useEffect(() => { if (bubble && readAloud) popup.current?.update(); }, [bubble]);
 
   useEffect(() => {
     if (!guideZone) return;
@@ -261,6 +273,8 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
   return (
     <>
       <div ref={el} className="map" />
+      {readAloud && bubble && level.zones[bubble.id] && clueFor(bubble.id)
+        && createPortal(<ReadAloud {...readAloud(clueFor(bubble.id))} />, bubble.tools)}
       <div className="credit" aria-live="polite">
         {base?.suggested && (
           <div className="map-suggestion">

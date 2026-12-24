@@ -44,3 +44,25 @@ test("snap to a corner without toggling, then lock on a narrow screen", () => {
     expect(screen.queryByText("Cheer")).toBeNull();
   } finally { vi.unstubAllGlobals(); }
 });
+
+test("the duck speaks its recorded lines, unless muted", () => {
+  vi.useFakeTimers();
+  const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const voice = phrase => phrase === "Good job!" ? { src: "/good-job.mp3", rate: 0.75 } : undefined;
+  const cue = key => ({ name: "cheer", phrase: "Good job!", key });
+  try {
+    const { rerender } = render(<DuckMascot voice={voice} cue={cue(1)} />);
+    act(() => vi.advanceTimersByTime(500));
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(play.mock.contexts[0].src).toContain("/good-job.mp3");
+    expect(play.mock.contexts[0].playbackRate).toBe(0.75);
+    pause.mockClear();
+    rerender(<DuckMascot voice={voice} cue={cue(1)} muted />);
+    expect(pause).toHaveBeenCalled();
+    rerender(<DuckMascot voice={voice} cue={cue(2)} muted />);
+    rerender(<DuckMascot cue={cue(3)} />);
+    act(() => vi.advanceTimersByTime(500));
+    expect(play).toHaveBeenCalledTimes(1);
+  } finally { vi.useRealTimers(); vi.restoreAllMocks(); }
+});

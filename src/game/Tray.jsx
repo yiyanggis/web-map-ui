@@ -1,9 +1,11 @@
 import { useTranslation } from "../i18n.js";
+import ReadAloud from "../components/ReadAloud.jsx";
 import { useEffect, useRef, useState } from "react";
 
 /* Horizontal card viewer: scroll with the arrows, the wheel/trackpad or by swiping.
-   Hover a card to expand it and read a short description. */
-export default function Tray({ items, Icon, label, hintSize = 64, hintId, onHint, draggingId, shake, onPointerDown, arrowsOnly = false, selectedId }) {
+   Hover a card to expand it and read a short description.
+   readAloud(text) is optional. It returns ReadAloud props for an untranslated clue, and adds a button that reads it. */
+export default function Tray({ items, Icon, label, hintSize = 64, hintId, onHint, draggingId, shake, onPointerDown, arrowsOnly = false, selectedId, readAloud }) {
   const { t } = useTranslation();
   const scroller = useRef(null);
   const track = useRef(null);
@@ -72,12 +74,14 @@ export default function Tray({ items, Icon, label, hintSize = 64, hintId, onHint
                   <p className="desc">{t(a.desc)} {a.range && t(a.range)}</p>}
               </div>
               {a.hint && (
+                <div className="hint-row" onPointerDown={ev => ev.stopPropagation()}>
+                {readAloud && <ReadAloud compact about={t(a.n)} {...readAloud(a.hint.clue)} />}
                 <button className="region-hint" aria-pressed={hintId === a.id}
                   aria-label={t("Map hint for {{item}}", { item: t(a.n) })}
-                  onPointerDown={ev => ev.stopPropagation()}
                   onClick={() => onHint(a.id)}>
                   {t(hintId === a.id ? "Hide hint" : "Map hint")}
                 </button>
+                </div>
               )}
             </div>
           ))}
