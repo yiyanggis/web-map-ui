@@ -5,3 +5,12 @@ dist/
 /storybook-static/
 /tests/.worker/
 /storybook-*.log
+
+# Passwords and keys stay on this computer
+.env
+.env.*
+*.env
+!.env.example
+*credentials*.json
+*.pem
+*.key
