@@ -1,4 +1,12 @@
 {
+  "Floors": "Floors",
+  "Floor {{number}}": "Floor {{number}}",
+  "Open the roof": "Open the roof",
+  "Put the roof back": "Put the roof back",
+  "Low walls": "Low walls",
+  "Rooms": "Rooms",
+  "3D model of {{name}}": "3D model of {{name}}",
+  "This 3D view requires WebGL.": "This 3D view requires WebGL.",
   "Read to me": "Read to me",
   "Share my time": "Share my time",
   "I agree to share my time and misses as {{name}} on the public leaderboard.": "I agree to share my time and misses as {{name}} on the public leaderboard.",

@@ -1,4 +1,12 @@
 {
+  "Floors": "楼层",
+  "Floor {{number}}": "{{number}}楼",
+  "Open the roof": "打开屋顶",
+  "Put the roof back": "盖上屋顶",
+  "Low walls": "矮墙",
+  "Rooms": "房间",
+  "3D model of {{name}}": "{{name}}的3D模型",
+  "This 3D view requires WebGL.": "此 3D 视图需要 WebGL。",
   "Read to me": "读给我听",
   "Share my time": "分享我的用时",
   "I agree to share my time and misses as {{name}} on the public leaderboard.": "我同意以“{{name}}”的名字在公开排行榜上分享我的用时和失误次数。",

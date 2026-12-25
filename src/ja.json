@@ -1,4 +1,12 @@
 {
+  "Floors": "フロア",
+  "Floor {{number}}": "{{number}}階",
+  "Open the roof": "屋根を開ける",
+  "Put the roof back": "屋根を戻す",
+  "Low walls": "低い壁",
+  "Rooms": "部屋",
+  "3D model of {{name}}": "{{name}}の3Dモデル",
+  "This 3D view requires WebGL.": "この3D表示にはWebGLが必要です。",
   "Read to me": "読んで",
   "Share my time": "タイムを公開する",
   "I agree to share my time and misses as {{name}} on the public leaderboard.": "みんなが見られるランキングに「{{name}}」の名前でタイムとミスの数をのせることに同意します。",

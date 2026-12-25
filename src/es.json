@@ -1,4 +1,12 @@
 {
+  "Floors": "Pisos",
+  "Floor {{number}}": "Piso {{number}}",
+  "Open the roof": "Abrir el techo",
+  "Put the roof back": "Volver a poner el techo",
+  "Low walls": "Paredes bajas",
+  "Rooms": "Salas",
+  "3D model of {{name}}": "Modelo 3D de {{name}}",
+  "This 3D view requires WebGL.": "Esta vista 3D necesita WebGL.",
   "Read to me": "Léemelo",
   "Share my time": "Compartir mi tiempo",
   "I agree to share my time and misses as {{name}} on the public leaderboard.": "Acepto compartir mi tiempo y mis errores con el nombre {{name}} en la clasificación pública.",
