@@ -3,75 +3,79 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ReadAloud } from "../src";
 import i18n from "../src/i18n.js";
 
-let play, pause, speech;
+let play, pause, speak;
 beforeEach(() => {
   play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
-  speech = { speak: vi.fn(), cancel: vi.fn() };
-  vi.stubGlobal("speechSynthesis", speech);
-  vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(text) { this.text = text; } });
+  speak = vi.fn();
+  vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn() });
 });
 afterEach(async () => {
+  expect(speak).not.toHaveBeenCalled();   // the browser's own voice is never used
   vi.restoreAllMocks();
-  // Only these two: the shared setup also stubs fetch.
+  // Only this one: the shared setup also stubs fetch.
   delete window.speechSynthesis;
-  delete window.SpeechSynthesisUtterance;
   await i18n.changeLanguage("en");
 });
 const press = name => act(async () => { fireEvent.click(screen.getByRole("button", { name })); });
 
-test("plays the recording and leaves the browser voice silent", async () => {
-  render(<ReadAloud src="/hello.mp3" text="Hello" />);
+test("plays the recording", async () => {
+  render(<ReadAloud src="/hello.mp3" />);
   await press("Read to me");
   expect(play.mock.contexts[0].src).toContain("/hello.mp3");
-  expect(speech.speak).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "Read to me" })).toBeEnabled();
 });
 
-test("the browser reads the text when the recording cannot play", async () => {
-  play.mockRejectedValue(new Error("missing"));
-  render(<ReadAloud src="/missing.mp3" text="Hello" lang="en-US" />);
+test("says the voice is unavailable when the recording cannot play, and tries again when pressed", async () => {
+  play.mockRejectedValueOnce(new Error("missing"));
+  render(<ReadAloud src="/missing.mp3" />);
   await press("Read to me");
-  expect(speech.speak).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: "Hello", lang: "en-US", rate: 0.85 }));
+  await press("Voice unavailable");
+  expect(play).toHaveBeenCalledTimes(2);
+  expect(screen.getByRole("button", { name: "Read to me" })).toBeInTheDocument();
 });
 
-test("a failed recording stays quiet once another line has started", async () => {
+test("a new recording gets a fresh start after a failed one", async () => {
+  play.mockRejectedValueOnce(new Error("missing"));
+  const { rerender } = render(<ReadAloud src="/missing.mp3" />);
+  await press("Read to me");
+  rerender(<ReadAloud src="/hello.mp3" />);
+  expect(screen.getByRole("button", { name: "Read to me" })).toBeInTheDocument();
+});
+
+test("a recording stopped by another one is not shown as unavailable", async () => {
   let fail;
   play.mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
-  render(<><ReadAloud src="/a.mp3" text="First" label="One" /><ReadAloud src="/b.mp3" text="Second" label="Two" /></>);
+  render(<><ReadAloud src="/a.mp3" label="One" /><ReadAloud src="/b.mp3" label="Two" /></>);
   await press("One");
   await press("Two");
   await act(async () => fail(new Error("too late")));
-  expect(speech.speak).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: "One" })).toBeInTheDocument();
 });
 
-test("reads in the chosen language, with a translated label", async () => {
+test("without a recording it cannot be pressed, and says why in the chosen language", async () => {
   await i18n.changeLanguage("es");
   render(<ReadAloud text="Hola" />);
-  await press("Léemelo");
-  expect(speech.speak).toHaveBeenCalledWith(expect.objectContaining({ text: "Hola", lang: "es" }));
+  expect(screen.getByRole("button", { name: "Voz no disponible" })).toBeDisabled();
 });
 
-test("stops when it leaves the page or its line changes, but not when another button leaves", async () => {
-  const { rerender } = render(<><ReadAloud key="a" text="A" label="A" /><ReadAloud key="b" text="B" label="B" /></>);
+test("stops when it leaves the page or its recording changes, but not when another button leaves", async () => {
+  const { rerender } = render(<><ReadAloud key="a" src="/a.mp3" label="A" /><ReadAloud key="b" src="/b.mp3" label="B" /></>);
   await press("A");
-  pause.mockClear(); speech.cancel.mockClear();
-  rerender(<ReadAloud key="a" text="A" label="A" />);
-  expect(speech.cancel).not.toHaveBeenCalled();
-  rerender(<ReadAloud key="a" text="Changed" label="A" />);
-  expect(speech.cancel).toHaveBeenCalledTimes(1);
+  pause.mockClear();
+  rerender(<ReadAloud key="a" src="/a.mp3" label="A" />);
+  expect(pause).not.toHaveBeenCalled();
+  rerender(<ReadAloud key="a" src="/changed.mp3" label="A" />);
+  expect(pause).toHaveBeenCalledTimes(1);
   await press("A");
-  speech.cancel.mockClear();
+  pause.mockClear();
   rerender(<></>);
-  expect(speech.cancel).toHaveBeenCalledTimes(1);
+  expect(pause).toHaveBeenCalledTimes(1);
 });
 
-test("a compact button names what it reads", () => {
-  render(<ReadAloud compact about="Lion" text="I roam the grasslands." />);
+test("a compact button names what it reads, or that it cannot", () => {
+  const { rerender } = render(<ReadAloud compact about="Lion" src="/lion.mp3" />);
   expect(screen.getByRole("button", { name: "Read to me: Lion" })).not.toHaveTextContent("Read to me");
-});
-
-test("shows nothing when there is no way to read", () => {
-  vi.stubGlobal("speechSynthesis", undefined);
-  render(<ReadAloud text="Hello" />);
-  expect(screen.queryByRole("button")).toBeNull();
+  rerender(<ReadAloud compact about="Lion" />);
+  expect(screen.getByRole("button", { name: "Voice unavailable: Lion" })).toHaveAttribute("title", "Voice unavailable");
 });
