@@ -11,6 +11,7 @@
     "./theme.css": "./src/styles/theme.css",
     "./themes/kids.css": "./src/themes/kids.css",
     "./account": "./src/components/Account.jsx",
+    "./game/core": "./src/game/core.js",
     "./game": "./src/game/index.js",
     "./game.css": "./src/game/game.css",
     "./i18n": "./src/i18n.js",

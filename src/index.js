@@ -12,3 +12,4 @@ export { default as DuckMascot } from "./components/DuckMascot.jsx";
 export { default as DonationButton } from "./components/DonationButton.jsx";
 
 export { default as ReadAloud } from "./components/ReadAloud.jsx";
+export { onReading } from "./speech.js";

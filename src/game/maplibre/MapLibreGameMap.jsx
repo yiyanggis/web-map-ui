@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+import ReadAloud from "../../components/ReadAloud.jsx";
 import { forwardRef, memo, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { Map, NavigationControl, Popup } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -33,9 +35,19 @@ function Target({ shape, placed, renderSvg, hot, guided, alone, quiet, press, di
   </div>;
 }
 
-function HintRegion({ map, hint }) {
+// DOM overlays need the same horizontal copies as the flat Mercator tiles.
+function worldOffsets(map) {
+  const left = map.project([-180, 0]).x;
+  const width = map.project([180, 0]).x - left;
+  if (!(width > 0)) return [0];
+  const first = Math.floor(-left / width);
+  const last = Math.floor((map.getContainer().clientWidth - left) / width);
+  return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * width);
+}
+
+function HintRegion({ map, hint, offset }) {
   const [sw,ne] = boundsFor(hint.bounds).map(point => map.project(point));
-  return <div className="ml-hint" style={{left:sw.x, top:ne.y, width:ne.x-sw.x, height:sw.y-ne.y}}/>;
+  return <div className="ml-hint" style={{left:sw.x + offset, top:ne.y, width:ne.x-sw.x, height:sw.y-ne.y}}/>;
 }
 
 // Import separately from web-map-ui/maplibre. Leaflet games never load this SDK.
@@ -43,6 +55,7 @@ const empty = {};
 const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   level, items, placed = empty, renderSvg, targetLabel, collapsed = false, hint, guideZone,
   disableHints = false, onZonePress, addOverlay, initialBasemap, scene = false,
+  readAloud, onMapProgress, extraLayers, resetIcon, transformConstrain, renderWorldCopies = false, levelPadding = 16,
   nameZoom, mainZone // Below zoom nameZoom only the name of mainZone is shown, so names do not overlap.
 }, ref) {
   const {t, i18n} = useTranslation();
@@ -51,15 +64,28 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   const [base,setBase] = useState(null);
   const [visible,setVisible] = useState(true);
   const [hot,setHot] = useState(null);
-  const [clue,setClue] = useState(null);
+  const [selection,setClue] = useState(null);
+  const [tools,setTools] = useState(null);
   const [failed,setFailed] = useState(false);
   const [,redraw] = useState(0);
   const activeHint = disableHints ? null : hint;
-  const shapes = map ? Object.values(level.zones).map(z => projectZone(map,z)) : [];
+  const offsets = map && renderWorldCopies ? worldOffsets(map) : [0];
+  const shapes = map ? Object.values(level.zones).flatMap(zone => {
+    const shape = projectZone(map, zone);
+    return offsets.flatMap(offset => {
+      const x = shape.x + offset;
+      const margin = shape.rx + 120;
+      if (renderWorldCopies && (x < -margin || x > map.getContainer().clientWidth + margin)) return [];
+      // Keep React keys stable as the pixel width of a world changes on zoom.
+      const copy = offset ? Math.round(offset / (512 * 2 ** map.getZoom())) : 0;
+      return [{ ...shape, x, copy }];
+    });
+  }) : [];
+  const clue = selection?.id;
 
   useImperativeHandle(ref, () => ({
     openZoneHint(id) {
-      if (!disableHints && level.zones[id]) { setVisible(true); setClue(id); }
+      if (!disableHints && level.zones[id]) { setVisible(true); setClue({ id }); }
     },
     closeZoneHint() { setClue(null); },
     zoneAt(clientX,clientY) {
@@ -77,7 +103,7 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
       instance = new Map({
         container: host.current, style: {version:8, sources:{}, layers:[]},
         minZoom:-2, maxZoom:scene ? 21 : 5, maxPitch:scene ? 70 : 0, dragRotate:scene, touchPitch:scene,
-        renderWorldCopies:false, attributionControl:false
+        transformConstrain: transformConstrain ?? null, renderWorldCopies, attributionControl:false
       });
     } catch {
       setFailed(true);
@@ -109,9 +135,30 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
     };
   }, []);
 
+  useEffect(() => {
+    if (!onMapProgress) return;
+    if (failed) { onMapProgress("partial"); return; }
+    if (map) onMapProgress("zones");
+  }, [map, failed, onMapProgress]);
+
+  useEffect(() => {
+    if (!map || !base?.id || !onMapProgress) return;
+    onMapProgress(base.id);
+    let partial = false;
+    const error = () => { partial = true; };
+    const ready = () => onMapProgress(partial ? "partial" : "base");
+    map.on("error", error);
+    map.once("idle", ready);
+    map.triggerRepaint();
+    return () => {
+      map.off("idle", ready);
+      map.off("error", error);
+    };
+  }, [map, base?.id, onMapProgress]);
+
   function reset() {
     setClue(null);
-    map.stop().fitBounds(boundsFor(level.bounds), {duration:0, padding:16});
+    map.stop().fitBounds(boundsFor(level.bounds), {duration:0, padding:levelPadding});
   }
   useEffect(() => {
     if (!map) return;
@@ -144,32 +191,40 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
       ? (item ? t(item.hint?.clue || item.desc || item.range || zone.l) : t("You matched everything here!"))
       : (zone.areaHint ? t(zone.areaHint) : "");
     content.append(title,message);
+    if (readAloud && zone.areaHint) {
+      const slot = document.createElement("div");
+      slot.className = "clue-tools";
+      content.append(slot);
+      setTools(slot);
+    }
     const close = () => setClue(null);
     const popup = new Popup({className:"ml-clue",maxWidth:"230px",offset:14,focusAfterOpen:false})
-      .setLngLat(projectZone(map,zone).center).setDOMContent(content).addTo(map);
+      .setLngLat(selection.point ?? projectZone(map,zone).center).setDOMContent(content).addTo(map);
     popup.on("close",close);
-    return () => { popup.off("close",close); popup.remove(); };
-  },[map,visible,disableHints,clue,level,items,placed,t]);
+    return () => { popup.off("close",close); popup.remove(); setTools(null); };
+  },[map,visible,disableHints,selection,level,items,placed,t,readAloud]);
 
   const interactive = !disableHints || !!onZonePress;
   const far = !!map && map.getZoom() < nameZoom;
   return <>
+    {tools && readAloud && level.zones[clue]?.areaHint &&
+      createPortal(<ReadAloud {...readAloud(level.zones[clue].areaHint)} />, tools)}
     <div className={scene ? "map ml-game ml-scene" : "map ml-game"}>
       <div className="ml-canvas" ref={host}/>
       {failed && <p role="alert">{t("This map requires WebGL.")}</p>}
       {map && !scene && <>
         <div className="ml-features">
-          {base?.names && countryLabels(map,base.names,i18n.language==="zh-CN",visible ? shapes : []).map(({x,y,text},i) =>
+          {base?.names && countryLabels(map,base.names,i18n.language==="zh-CN",visible ? shapes : [], offsets).map(({x,y,text},i) =>
             <div className="country-name" key={i} style={{left:x,top:y}}><span>{text}</span></div>)}
-          {visible && activeHint && <HintRegion map={map} hint={activeHint}/>}
+          {visible && activeHint && offsets.map(offset => <HintRegion key={offset} map={map} hint={activeHint} offset={offset}/>)}
           {visible && shapes.map(shape => {
             const id = shape.zone.id;
-            const press = () => { if (!onZonePress?.(id) && !disableHints) setClue(id); };
-            return <Target key={id} {...{shape,placed,renderSvg,t}} hot={hot===id}
+            const press = () => { if (!onZonePress?.(id) && !disableHints) setClue({ id, point: renderWorldCopies ? map.unproject([shape.x, shape.y]) : shape.center }); };
+            return <Target key={id + ":" + shape.copy} {...{shape,placed,renderSvg,t}} hot={hot===id}
               guided={guideZone===id} alone={far} quiet={far && id !== mainZone} disabled={disableHints} press={interactive ? press : undefined}/>;
           })}
         </div>
-        <button className="ml-reset" type="button" onClick={reset} title={t("Reset map")} aria-label={t("Reset map")}>⌂</button>
+        <button className="ml-reset" type="button" onClick={reset} title={t("Reset map")} aria-label={t("Reset map")}>{resetIcon ?? "⌂"}</button>
         <details className="ml-layers" open={!collapsed}>
           <summary>{t("Layers")}</summary>
           {base && <select aria-label={t("Layers")} value={base.id} onChange={e=>base.choose(e.target.value)}>
@@ -177,6 +232,7 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
             <option value="countries" disabled={base.failed}>{t("World countries")}</option>
           </select>}
           <label><input type="checkbox" checked={visible} onChange={e=>{setClue(null);setVisible(e.target.checked);}}/>{t(targetLabel)}</label>
+          {extraLayers}
         </details>
       </>}
     </div>
