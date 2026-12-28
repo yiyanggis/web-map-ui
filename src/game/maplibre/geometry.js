@@ -1,8 +1,10 @@
+import { gamePreferences, pictureSize } from "../../mapPreferences.js";
+
 // Game data follows Leaflet's [latitude, longitude] order at the public boundary.
 export const lngLat = ([lat, lng]) => [lng, lat];
 export const boundsFor = bounds => bounds.map(lngLat);
 
-export function projectZone(map, zone) {
+export function projectZone(map, zone, pictures = gamePreferences.drawings.pictures) {
   const points = zone.members.map(item => lngLat(item.center));
   const middle = axis => {
     const values = points.map(p => p[axis]);
@@ -13,7 +15,7 @@ export function projectZone(map, zone) {
   const shared = points.length > 1;
   // MapLibre's zoom zero world spans 512 pixels, Leaflet's spans 256.
   const zoom = map.getZoom();
-  const size = Math.max(22, Math.min(42, 8 * (zoom + 1) + 4));
+  const size = pictureSize(zoom + 1, pictures);
   let rx = points.length * (size + 2) / 2 + 3;
   let ry = size / 2 + 4;
   points.forEach((point, i) => {

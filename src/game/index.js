@@ -6,6 +6,7 @@ export { default as Leaderboard } from "./Leaderboard.jsx";
 export { GuidedTray, useBeginnerGuide } from "./BeginnerGuide.jsx";
 export { default as Tray } from "./Tray.jsx";
 export { default as GameMap } from "./GameMap.jsx";
+export { setupBasemap } from "./basemap.js";
 export { useTimer } from "./useTimer.js";
 export { formatTime } from "./format.js";
 

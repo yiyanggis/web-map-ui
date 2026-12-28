@@ -4,10 +4,12 @@ import { createPortal } from "react-dom";
 import L from "leaflet";
 import ReadAloud from "../components/ReadAloud.jsx";
 import { setupBasemap } from "./basemap.js";
+import { gamePreferences, isShown, pictureSize } from "../mapPreferences.js";
 
 // readAloud(text) is optional. It returns ReadAloud props for an untranslated clue, and adds a button to the clue bubble.
+// preferences come from the project's map_preferences.json. They must stay the same object.
 // Circular targets accept one item. Shared targets accept several in any order.
-const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, disableHints = false, renderSvg, targetLabel, collapsed = false, onZonePress, onMapProgress, addOverlay, readAloud }, ref) {
+const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZone, disableHints = false, renderSvg, targetLabel, collapsed = false, onZonePress, onMapProgress, addOverlay, readAloud, preferences = gamePreferences }, ref) {
   const { t } = useTranslation();
   const [base, setBase] = useState(null);
   const el = useRef(null);
@@ -81,7 +83,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
 
   useEffect(() => {
     const m = L.map(el.current, {
-      minZoom: 0, maxZoom: 6, zoomSnap: 0.5, attributionControl: false,
+      minZoom: preferences.map.min_zoom, maxZoom: preferences.map.max_zoom, zoomSnap: 0.5, attributionControl: false,
       maxBounds: [[-88, -220], [88, 220]], maxBoundsViscosity: 0.8
     });
 
@@ -90,9 +92,16 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
     const zoneLayer = L.layerGroup().addTo(m);
     controls.current = L.control.layers({}, { [layerLabel(targetLabel)]: zoneLayer }, { collapsed, position: "topright" }).addTo(m);
 
-    const disposeBase = setupBasemap(m, controls.current, setBase, stage => progress.current?.(stage));
+    const disposeBase = setupBasemap(m, controls.current, setBase, stage => progress.current?.(stage), preferences.map.start_background);
     layer.current = zoneLayer;
     m.on("overlayadd", sync);
+    const showNames = () => {
+      for (const [name, layer] of Object.entries({ place: preferences.layers.place_names, country: preferences.layers.country_names })) {
+        m.getContainer().classList.toggle(`no-${name}-names`, !isShown(layer, m.getZoom()));
+      }
+    };
+    m.on("zoomend", showNames);
+    m.whenReady(showNames);
 
     const onResize = () => m.invalidateSize();
     window.addEventListener("resize", onResize);
@@ -103,11 +112,11 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       map.current = null;
       zones.current = {};
     };
-  }, [targetLabel, collapsed]);
+  }, [targetLabel, collapsed, preferences]);
 
   useEffect(() => {
     return addOverlay?.(map.current, controls.current, level.id);
-  }, [level.id, addOverlay, targetLabel, collapsed]);
+  }, [level.id, addOverlay, targetLabel, collapsed, preferences]);
 
   useEffect(() => {
     const m = map.current;
@@ -177,7 +186,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       for (const zone of Object.values(zones.current)) {
         const { c, shared, target, members, row, label, labelSide } = zone;
         const middle = m.project(c);
-        const size = Math.max(22, Math.min(42, 8 * m.getZoom() + 4));
+        const size = pictureSize(m.getZoom(), preferences.drawings.pictures);
         row.style.setProperty("--slot", size + "px");
         let halfWidth = members.length * (size + 2) / 2 + 3;
         let halfHeight = size / 2 + 4;
@@ -211,7 +220,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
     sync();
     progress.current?.("zones");
     return () => { clue.close(); m.off("zoomend", sizeTargets); };
-  }, [level, targetLabel, collapsed, disableHints, interactive]);
+  }, [level, targetLabel, collapsed, disableHints, interactive, preferences]);
 
   useEffect(() => {
     if (!hint) return;
@@ -226,7 +235,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       m.fitBounds(level.bounds, { animate: false, padding: [12, 20] });
     }
     return () => targets.removeLayer(region);
-  }, [hint, level, targetLabel, collapsed]);
+  }, [hint, level, targetLabel, collapsed, preferences]);
 
   useEffect(() => {
     for (const [id, zone] of Object.entries(zones.current)) {
@@ -250,7 +259,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       }
     }
     if (popup.current?.isOpen()) popup.current.update();
-  }, [level, items, placed, t, targetLabel, collapsed, disableHints]);
+  }, [level, items, placed, t, targetLabel, collapsed, disableHints, preferences]);
 
   // The bubble grew by a button, so place it again.
   useEffect(() => { if (bubble && readAloud) popup.current?.update(); }, [bubble]);
@@ -266,7 +275,7 @@ const GameMap = forwardRef(function GameMap({ items, placed, level, hint, guideZ
       target.off("add", highlight);
       target.getElement()?.classList.remove("guide-target");
     };
-  }, [guideZone, level, targetLabel, collapsed]);
+  }, [guideZone, level, targetLabel, collapsed, preferences]);
 
   useEffect(() => { sync(); popup.current?.close(); }, [placed, hint]);
 

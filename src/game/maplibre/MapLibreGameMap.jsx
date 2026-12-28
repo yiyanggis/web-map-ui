@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useTranslation } from "../../i18n.js";
 import { setupBackground, countryLabels } from "./basemap.js";
 import { projectZone, hitTest, boundsFor } from "./geometry.js";
+import { gamePreferences, isShown } from "../../mapPreferences.js";
 import "./map.css";
 
 function Target({ shape, placed, renderSvg, hot, guided, alone, quiet, press, disabled, t }) {
@@ -40,10 +41,13 @@ function HintRegion({ map, hint }) {
 
 // Import separately from web-map-ui/maplibre. Leaflet games never load this SDK.
 const empty = {};
+// Zoom counts one lower here than in GameMap: zoom -1 shows the whole world in 256 pixels.
+export const mapLibrePreferences = { ...gamePreferences, map: { min_zoom: -2, max_zoom: 5 } };
 const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   level, items, placed = empty, renderSvg, targetLabel, collapsed = false, hint, guideZone,
   disableHints = false, onZonePress, addOverlay, initialBasemap, scene = false,
-  nameZoom, mainZone // Below zoom nameZoom only the name of mainZone is shown, so names do not overlap.
+  mainZone, // Outside the zoom limits of place_names only the name of mainZone is shown, so names do not overlap.
+  preferences = mapLibrePreferences // from the project's map_preferences.json
 }, ref) {
   const {t, i18n} = useTranslation();
   const host = useRef(null);
@@ -55,7 +59,7 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   const [failed,setFailed] = useState(false);
   const [,redraw] = useState(0);
   const activeHint = disableHints ? null : hint;
-  const shapes = map ? Object.values(level.zones).map(z => projectZone(map,z)) : [];
+  const shapes = map ? Object.values(level.zones).map(z => projectZone(map,z,preferences.drawings.pictures)) : [];
 
   useImperativeHandle(ref, () => ({
     openZoneHint(id) {
@@ -76,7 +80,7 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
     try {
       instance = new Map({
         container: host.current, style: {version:8, sources:{}, layers:[]},
-        minZoom:-2, maxZoom:scene ? 21 : 5, maxPitch:scene ? 70 : 0, dragRotate:scene, touchPitch:scene,
+        minZoom:scene ? -2 : preferences.map.min_zoom, maxZoom:scene ? 21 : preferences.map.max_zoom, maxPitch:scene ? 70 : 0, dragRotate:scene, touchPitch:scene,
         renderWorldCopies:false, attributionControl:false
       });
     } catch {
@@ -152,14 +156,15 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   },[map,visible,disableHints,clue,level,items,placed,t]);
 
   const interactive = !disableHints || !!onZonePress;
-  const far = !!map && map.getZoom() < nameZoom;
+  const { place_names, country_names } = preferences.layers;
+  const far = !!map && !isShown(place_names, map.getZoom());
   return <>
     <div className={scene ? "map ml-game ml-scene" : "map ml-game"}>
       <div className="ml-canvas" ref={host}/>
       {failed && <p role="alert">{t("This map requires WebGL.")}</p>}
       {map && !scene && <>
         <div className="ml-features">
-          {base?.names && countryLabels(map,base.names,i18n.language==="zh-CN",visible ? shapes : []).map(({x,y,text},i) =>
+          {base?.names && isShown(country_names, map.getZoom()) && countryLabels(map,base.names,i18n.language==="zh-CN",visible ? shapes : []).map(({x,y,text},i) =>
             <div className="country-name" key={i} style={{left:x,top:y}}><span>{text}</span></div>)}
           {visible && activeHint && <HintRegion map={map} hint={activeHint}/>}
           {visible && shapes.map(shape => {

@@ -1,11 +1,13 @@
 const key = "map-games.basemap";
 const choices = ["osm", "countries"];
 
-export async function preferredMap(controller) {
+/** The visitor's own choice comes first, then `initial` when the project sets one. */
+export async function preferredMap(controller, initial) {
   try {
     const saved = localStorage.getItem(key);
     if (choices.includes(saved)) return { id: saved };
   } catch { /* Storage can be disabled. */ }
+  if (choices.includes(initial)) return { id: initial };
 
   const timeout = setTimeout(() => controller.abort(), 1800);
   try {

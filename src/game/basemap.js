@@ -52,8 +52,8 @@ function countryLayer(map, data) {
   return layer;
 }
 
-export function setupBasemap(map, control, report, progress) {
-  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 6 });
+export function setupBasemap(map, control, report, progress, initial) {
+  const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 24, maxNativeZoom: 19 });
   const countries = L.layerGroup();
   const lookup = new AbortController();
   const download = new AbortController();
@@ -108,7 +108,7 @@ export function setupBasemap(map, control, report, progress) {
     }
   }
 
-  preferredMap(lookup).then(({ id, suggested }) => {
+  preferredMap(lookup, initial).then(({ id, suggested }) => {
     if (disposed) return;
     suggestion = suggested;
     activate(id);

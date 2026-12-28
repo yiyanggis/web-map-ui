@@ -145,6 +145,7 @@ button:enabled:active { transform: translateY(2px); }
   border-color: var(--ink);
 }
 .levels option { background: var(--chip); color: var(--ink); }
+.no-place-names .pin .t, .no-country-names .country-name { display: none; }
 .pin .t.label-left { transform: translate(-100%, -50%); left: -16px; top: 0; }
 .pin .t.label-right { transform: translateY(-50%); left: 16px; top: 0; }
 .pin .t.label-above { top: -40px; }

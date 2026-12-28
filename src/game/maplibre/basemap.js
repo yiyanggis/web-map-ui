@@ -35,7 +35,7 @@ export function setupBackground(map, update, host, initial) {
   }
   const style = getComputedStyle(host);
   const color = (key, fallback) => style.getPropertyValue(key).trim() || fallback;
-  map.addSource("osm", { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 6 });
+  map.addSource("osm", { type: "raster", tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], tileSize: 256, maxzoom: 19 });
   map.addLayer({ id: "osm", source: "osm", type: "raster", layout: { visibility: "none" } });
   map.addSource("countries", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
   map.addLayer({ id: "land", source: "countries", type: "fill", layout: { visibility: "none" },

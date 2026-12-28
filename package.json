@@ -15,7 +15,8 @@
     "./game.css": "./src/game/game.css",
     "./i18n": "./src/i18n.js",
     "./maplibre": "./src/game/maplibre/MapLibreGameMap.jsx",
-    "./house": "./src/house/index.js"
+    "./house": "./src/house/index.js",
+    "./map-preferences": "./src/mapPreferences.js"
   },
   "peerDependencies": {
     "@react-oauth/google": "^0.13.5",
