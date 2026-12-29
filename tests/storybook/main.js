@@ -13,7 +13,7 @@ export default {
     config.esbuild = { ...config.esbuild, jsx: "automatic" };
     config.resolve = {
       ...config.resolve,
-      dedupe: ["react", "react-dom", "i18next", "react-i18next", "web-map-assets", "leaflet", "@react-oauth/google"]
+      dedupe: ["react", "react-dom", "i18next", "react-i18next", "web-map-assets", "maplibre-gl", "@react-oauth/google"]
     };
     return config;
   }

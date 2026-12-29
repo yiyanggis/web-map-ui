@@ -1,3 +1,4 @@
+import { captureMap } from "./captureMap.js";
 import { createPortal } from "react-dom";
 import ReadAloud from "../../components/ReadAloud.jsx";
 import { forwardRef, memo, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -50,7 +51,7 @@ function HintRegion({ map, hint, offset }) {
   return <div className="ml-hint" style={{left:sw.x + offset, top:ne.y, width:ne.x-sw.x, height:sw.y-ne.y}}/>;
 }
 
-// Import separately from web-map-ui/maplibre. Leaflet games never load this SDK.
+// Import separately from web-map-ui/maplibre.
 const empty = {};
 const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   level, items, placed = empty, renderSvg, targetLabel, collapsed = false, hint, guideZone,
@@ -84,6 +85,9 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
   const clue = selection?.id;
 
   useImperativeHandle(ref, () => ({
+    captureFinishedMap(signal) {
+      return captureMap({ map, level, placed, renderSvg, base }, signal);
+    },
     openZoneHint(id) {
       if (!disableHints && level.zones[id]) { setVisible(true); setClue({ id }); }
     },
@@ -166,7 +170,7 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
     reset();
   },[map,level]);
 
-  // SDK-specific extensions receive the loaded MapLibre instance, not a Leaflet control.
+  // SDK-specific extensions receive the loaded MapLibre instance.
   useEffect(() => {
     if (map) return addOverlay?.(map,level.id);
   },[map,level.id,addOverlay]);
