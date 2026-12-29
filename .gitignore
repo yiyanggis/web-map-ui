@@ -14,3 +14,4 @@ dist/
 *credentials*.json
 *.pem
 *.key
+.vite/

@@ -1,3 +1,4 @@
+import Invitation from "./Invitation.jsx";
 import DonationButton from "../components/DonationButton.jsx";
 import { BaseDialog } from "../components/dialogs/BaseDialog.jsx";
 import { useTranslation } from "../i18n.js";
@@ -33,7 +34,7 @@ function ProfileShare({ user, busy, save }) {
 }
 
 /* The results pop-up. Uses the browser's built-in <dialog>, so Esc closes it and keyboard focus stays inside. */
-export default function FinishDialog({ title, placeholder = "Nickname", open, time, misses, message, canSave, scoreUser, onSave, onClose, onPlayAgain, nextLevel, onNext, showDonation = false }) {
+export default function FinishDialog({ title, placeholder = "Nickname", open, time, misses, message, canSave, scoreUser, onSave, onClose, onPlayAgain, nextLevel, onNext, invitation, showDonation = false }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -66,6 +67,7 @@ export default function FinishDialog({ title, placeholder = "Nickname", open, ti
         <div><span className="big">{time}</span><span className="lbl">{t("Time")}</span></div>
         <div><span className="big">{misses}</span><span className="lbl">{t(misses === 1 ? "Miss" : "Misses")}</span></div>
       </div>
+      {invitation && <Invitation invitation={invitation} time={time} misses={misses} />}
       <p className="msg">{error || message}</p>
       {canSave && scoreUser?.id && (
         <ProfileShare key={scoreUser.id} user={scoreUser} busy={busy} save={save} />

@@ -44,7 +44,6 @@ export function selectLanguage(language) {
   i18n.changeLanguage(language);
 }
 
-// Leaflet rebuilds its layer list from HTML strings when an overlay changes.
 // Escape text via the DOM and let the document language select the label.
 export function layerLabel(key) {
   return Object.keys(languages).map(lng => {

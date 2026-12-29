@@ -27,7 +27,6 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .pinw{pointer-events:none}
 .pin{position:relative;transform:translate(-50%,-50%);width:0;height:0}
 .pin .t{position:absolute;left:0;top:34px;transform:translateX(-50%);white-space:nowrap;font:600 12px Georgia,serif;color:var(--ink);text-shadow:0 0 3px var(--sea),0 0 3px var(--sea),0 0 3px var(--sea)}
-.leaflet-control-layers{background:var(--chip);color:var(--ink);font-family:Georgia,serif}
 
 /* tray: card viewer */
 .viewer{display:flex;align-items:center;gap:6px;margin-top:14px}
@@ -66,7 +65,7 @@ input{font:inherit;padding:6px 10px;border:2px solid var(--ink);border-radius:8p
 .board li{padding:2px 0}
 .board .t{font-variant-numeric:tabular-nums;font-weight:700}
 
-@media (prefers-reduced-motion:reduce){.chip:hover .desc{animation:none}.animated *{animation:none!important}.chip.shake{animation:none}.leaflet-zoom-anim .leaflet-zoom-animated{transition:none}}
+@media (prefers-reduced-motion:reduce){.chip:hover .desc{animation:none}.animated *{animation:none!important}.chip.shake{animation:none}}
 
 /* fireworks + results dialog */
 .fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3000}
@@ -113,7 +112,7 @@ button:not(.dialog-close, .secondary) {
 button:not(.dialog-close, .secondary):enabled:hover { background: #104d98; }
 button:enabled:active { transform: translateY(2px); }
 :is(.finish, .finish-dialog) input { border-radius: 14px; min-height: 44px; }
-:focus-visible:not(.leaflet-control *) { outline: 3px solid var(--accent); outline-offset: 2px; }
+:focus-visible:not(.maplibregl-ctrl *) { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .levels {
   display: flex;
@@ -201,7 +200,6 @@ button:enabled:active { transform: translateY(2px); }
 
 .chip .name { overflow-wrap: anywhere; }
 
-.map.leaflet-container { background: var(--sea); }
 .country-name span {
   display: block;
   width: max-content;
@@ -221,15 +219,6 @@ html[lang="es"] .map-layer-label[lang="es"] { display: inline; }
 html[lang="zh-CN"] .pin .t { font-size: 13px; }
 
 .pin .t { pointer-events: auto; cursor: pointer; }
-.map .zone.leaflet-interactive { cursor: pointer; }
-.map .zone-clue .leaflet-popup-content-wrapper,
-.map .zone-clue .leaflet-popup-tip { background: var(--paper); color: var(--ink); }
-.map .zone-clue .leaflet-popup-content {
-  font: 600 .93rem/1.4 var(--round);
-  margin: 14px 24px 14px 16px;
-}
-.zone-clue strong { display: block; color: var(--ok); margin-bottom: 4px; }
-.map .zone-clue a.leaflet-popup-close-button { color: var(--ink); }
 
 .finish-dialog .finish-support {
   flex: 0 0 100%;

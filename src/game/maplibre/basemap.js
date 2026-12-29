@@ -45,17 +45,20 @@ export function setupBackground(map, update, host, initial) {
   return () => { disposed = true; lookup.abort(); download.abort(); };
 }
 
-export function countryLabels(map, names, chinese, shapes) {
+export function countryLabels(map, names, chinese, shapes, offsets = [0]) {
   const occupied = [];
   for (const p of names) {
     if (p.labelrank > map.getZoom() + 2) continue;
-    const { x, y } = map.project([p.label_x, p.label_y]);
-    if (x < 0 || y < 0 || x > map.getContainer().clientWidth || y > map.getContainer().clientHeight) continue;
-    const text = (chinese && p.name_zh) || p.name;
-    const half = Math.max(24, text.length * (chinese ? 7 : 4));
-    if (shapes.some(s => Math.abs(s.x-x)<s.rx+half+42 && Math.abs(s.y-y)<s.ry+32)) continue;
-    if (!occupied.some(q => Math.abs(x-q.x) < half+q.half && Math.abs(y-q.y) < 22)) {
-      occupied.push({ x, y, half, text });
+    const point = map.project([p.label_x, p.label_y]);
+    for (const offset of offsets) {
+      const x = point.x + offset, y = point.y;
+      if (x < 0 || y < 0 || x > map.getContainer().clientWidth || y > map.getContainer().clientHeight) continue;
+      const text = (chinese && p.name_zh) || p.name;
+      const half = Math.max(24, text.length * (chinese ? 7 : 4));
+      if (shapes.some(s => Math.abs(s.x-x)<s.rx+half+42 && Math.abs(s.y-y)<s.ry+32)) continue;
+      if (!occupied.some(q => Math.abs(x-q.x) < half+q.half && Math.abs(y-q.y) < 22)) {
+        occupied.push({ x, y, half, text });
+      }
     }
   }
   return occupied;

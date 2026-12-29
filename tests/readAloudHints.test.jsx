@@ -1,7 +1,33 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, expect, test, vi } from "vitest";
-import GameMap from "../src/game/GameMap.jsx";
+import GameMap from "../src/game/maplibre/MapLibreGameMap.jsx";
 import Tray from "../src/game/Tray.jsx";
+
+vi.mock("../src/game/maplibre/basemap.js", () => ({ setupBackground: vi.fn() }));
+vi.mock("maplibre-gl", () => ({
+  NavigationControl: class {},
+  Map: class {
+    touchZoomRotate = { disableRotation() {} };
+    keyboard = { disableRotation() {} };
+    once(event, callback) { if (event === "load") callback(); }
+    addControl() {}
+    on() {}
+    off() {}
+    remove() {}
+    stop() { return this; }
+    fitBounds() {}
+    getZoom() { return 2; }
+    project() { return {x:100,y:100}; }
+  },
+  Popup: class {
+    setLngLat() { return this; }
+    setDOMContent(node) { this.node = node; return this; }
+    addTo() { document.body.append(this.node); return this; }
+    on() {}
+    off() {}
+    remove() { this.node.remove(); }
+  }
+}));
 
 beforeAll(() => vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} }));
 const readAloud = text => ({ src: "/" + text.length + ".mp3", text });

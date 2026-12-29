@@ -11,6 +11,7 @@
     "./theme.css": "./src/styles/theme.css",
     "./themes/kids.css": "./src/themes/kids.css",
     "./account": "./src/components/Account.jsx",
+    "./game/core": "./src/game/core.js",
     "./game": "./src/game/index.js",
     "./game.css": "./src/game/game.css",
     "./i18n": "./src/i18n.js",
@@ -21,7 +22,6 @@
   "peerDependencies": {
     "@react-oauth/google": "^0.13.5",
     "i18next": "^27.2.13",
-    "leaflet": "^1.9.4",
     "maplibre-gl": "^5.24.2",
     "react": "^18.3.0 || ^19.0.0",
     "react-i18next": "^18.0.3",
@@ -29,9 +29,6 @@
     "web-map-assets": "^0.1.0"
   },
   "peerDependenciesMeta": {
-    "leaflet": {
-      "optional": true
-    },
     "maplibre-gl": {
       "optional": true
     },
@@ -48,7 +45,6 @@
     "@vitejs/plugin-react": "^4.7.0",
     "i18next": "^27.2.15",
     "jsdom": "^27.4.0",
-    "leaflet": "^1.9.4",
     "maplibre-gl": "^5.24.2",
     "msw": "^2.15.0",
     "msw-storybook-addon": "^2.0.7",
