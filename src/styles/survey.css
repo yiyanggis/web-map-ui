@@ -1,0 +1,64 @@
+.map-dialog.survey-dialog { --width: 548px; }
+.survey-dialog .dialog-body { scrollbar-width: thin; }
+.map-survey {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  text-align: start;
+  overflow-wrap: normal;
+}
+.map-survey fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+.map-survey legend { font-weight: 700; padding: 0; line-height: 1.3; }
+.survey-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 9px;
+}
+.survey-options:where(:has(> :nth-child(3):last-child)) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.survey-options:has(> :nth-child(5):last-child) > :last-child { grid-column: 1 / -1; }
+.map-survey label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  font-size: .94rem;
+  line-height: 1.25;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--chip);
+  border: 2px solid var(--edge);
+  border-radius: 12px;
+}
+.map-survey label:hover { border-color: var(--accent); }
+.map-survey label:has(:checked) { background: #d6f6ec; color: #11463e; border-color: #14816b; }
+.map-survey label:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: 2px; }
+.map-survey fieldset:disabled label { opacity: .7; cursor: wait; }
+.map-dialog .map-survey input[type=radio] {
+  flex: 0 0 16px;
+  cursor: inherit;
+  margin: 0;
+  padding: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: #14816b;
+}
+@container (max-width: 25rem) {
+  .survey-options:where(:has(> :nth-child(3):last-child)) label {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 3px;
+    gap: 5px;
+  }
+  .map-survey label { font-size: .875rem; }
+}
+@container (max-width: 20rem) {
+  .map-survey .survey-options { grid-template-columns: 1fr; }
+  .map-survey .survey-options label { flex-direction: row; justify-content: start; padding: 8px 10px; text-align: start; }
+}

@@ -34,7 +34,7 @@ function ProfileShare({ user, busy, save }) {
 }
 
 /* The results pop-up. Uses the browser's built-in <dialog>, so Esc closes it and keyboard focus stays inside. */
-export default function FinishDialog({ title, placeholder = "Nickname", open, time, misses, message, canSave, scoreUser, onSave, onClose, onPlayAgain, nextLevel, onNext, invitation, showDonation = false }) {
+export default function FinishDialog({ title, placeholder = "Nickname", open, time, misses, message, canSave, scoreUser, onSave, onClose, onPlayAgain, nextLevel, onNext, invitation, showDonation = false, survey }) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,6 +69,7 @@ export default function FinishDialog({ title, placeholder = "Nickname", open, ti
       </div>
       {invitation && <Invitation invitation={invitation} time={time} misses={misses} />}
       <p className="msg">{error || message}</p>
+      {survey}
       {canSave && scoreUser?.id && (
         <ProfileShare key={scoreUser.id} user={scoreUser} busy={busy} save={save} />
       )}
