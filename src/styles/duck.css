@@ -94,3 +94,28 @@
 
 .yg-bubble .yg-actions button { padding:5px 4px; box-shadow:none; }
 .yg-bubble .yg-discover {display:block;width:100%;margin-top:12px;border:0;border-radius:12px;background:#12685f;color:white;padding:10px 6px;font-weight:700}
+
+.yg-duck[data-inline] {
+  position: relative;
+  z-index: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+}
+.yg-duck[data-inline] .yg-duck-trigger {
+  flex: 0 0 var(--duck-size);
+  height: var(--duck-size);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.yg-duck[data-inline] .yg-bubble {
+  position: relative;
+  inset: auto;
+  width: min(100%, 680px);
+  min-width: 0;
+  max-height: none;
+  user-select: text;
+}
+.yg-duck[data-inline] .yg-discover { width: auto; padding-inline: 18px; }

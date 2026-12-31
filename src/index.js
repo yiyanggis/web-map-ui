@@ -14,3 +14,4 @@ export { default as DonationButton } from "./components/DonationButton.jsx";
 
 export { default as ReadAloud } from "./components/ReadAloud.jsx";
 export { onReading } from "./speech.js";
+export { default as MapPage } from "./components/MapPage.jsx";

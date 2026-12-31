@@ -1,0 +1,12 @@
+.map-page {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: calc(100vh - 32px);
+  min-height: calc(100dvh - 32px); /* Account for the theme's body padding. */
+}
+
+.map-page-content {
+  position: relative;
+  min-width: 0;
+  min-height: 40vh;
+}

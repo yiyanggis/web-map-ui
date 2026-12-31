@@ -66,3 +66,20 @@ test("the duck speaks its recorded lines, unless muted", () => {
     expect(play).toHaveBeenCalledTimes(1);
   } finally { vi.useRealTimers(); vi.restoreAllMocks(); }
 });
+
+test("inline duck opens a controlled fact and offers exploration", async () => {
+  const user = userEvent.setup();
+  const onOpen = vi.fn(), onExplore = vi.fn(), onDismiss = vi.fn();
+  const { rerender } = render(<DuckMascot inline onOpen={onOpen} />);
+  const duck = screen.getByRole("button", { name: "Duck guide" });
+  await user.click(duck);
+  expect(onOpen).toHaveBeenCalledOnce();
+  rerender(<DuckMascot inline onOpen={onOpen} announcement={{
+    content: "London fact", label: "Learn more", onExplore, onDismiss
+  }} />);
+  expect(screen.getByText("London fact")).toBeVisible();
+  await user.click(screen.getByRole("button", { name: "Learn more" }));
+  expect(onExplore).toHaveBeenCalledOnce();
+  await user.keyboard("{Escape}");
+  expect(onDismiss).toHaveBeenCalledOnce();
+});

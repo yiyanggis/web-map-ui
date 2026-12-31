@@ -37,7 +37,7 @@ function sing() {
 
 /* voice(phrase) is optional: it finds the recording of an untranslated phrase, as { src, rate }.
    The duck then says its greeting when opened and its phrase on every cue, unless muted. */
-export default function DuckMascot({ preview = false, message, motion = "default", announcement, onPreviewFact, cue, voice, muted = false }) {
+export default function DuckMascot({ inline = false, onOpen, preview = false, message, motion = "default", announcement, onPreviewFact, cue, voice, muted = false }) {
   const { t } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -143,7 +143,7 @@ export default function DuckMascot({ preview = false, message, motion = "default
 
   function start(e) {
     moved.current = false;
-    if (e.button !== 0 || e.isPrimary === false || window.matchMedia?.(narrow).matches) return;
+    if (inline || e.button !== 0 || e.isPrimary === false || window.matchMedia?.(narrow).matches) return;
     const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left, top, width, height };
     e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -177,10 +177,10 @@ export default function DuckMascot({ preview = false, message, motion = "default
     setOpen(false);
     trigger.current.focus();
   }
-  return <div className="yg-duck" data-corner={corner} style={offset}
+  return <div className="yg-duck" data-inline={inline || undefined} data-corner={inline ? undefined : corner} style={offset}
     onKeyDown={e => {
       if (e.key === "Escape" && expanded) close();
-      if (e.target !== trigger.current || window.matchMedia?.(narrow).matches) return;
+      if (inline || e.target !== trigger.current || window.matchMedia?.(narrow).matches) return;
       const [row, col] = corner.split("-");
       const next = {ArrowUp:"top-"+col, ArrowDown:"bottom-"+col, ArrowLeft:row+"-left", ArrowRight:row+"-right"}[e.key];
       if (next) { e.preventDefault(); setCorner(next); }
@@ -193,6 +193,7 @@ export default function DuckMascot({ preview = false, message, motion = "default
 //           if (open) silence();
 //           else if (talk) say(phrase);
           if (announcement) close();
+          else if (!open && onOpen) onOpen();
           else {
             if (open) stopReading(trigger);
             else if (!message) say(phrase);
