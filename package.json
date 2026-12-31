@@ -16,6 +16,9 @@
     "./game.css": "./src/game/game.css",
     "./i18n": "./src/i18n.js",
     "./maplibre": "./src/game/maplibre/MapLibreGameMap.jsx",
+    "./secretary": "./src/components/SecretaryMascot.js",
+    "./empire": "./src/empire.js",
+    "./empire.css": "./src/styles/empire.css",
     "./house": "./src/house/index.js",
     "./map-preferences": "./src/mapPreferences.js"
   },

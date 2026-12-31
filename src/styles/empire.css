@@ -1,0 +1,9 @@
+.empire-cloud{color:var(--paper);background:var(--ink);border:1px solid var(--gold);border-radius:16px;padding:22px;width:min(360px,78vw)}
+.empire-cloud::backdrop{background:#07131baa}
+.empire-cloud .close{float:right}
+.empire-cloud button{margin:4px 2px;padding:9px}
+.empire-cloud button:disabled{opacity:.45;cursor:default}
+.empire-cloud .upload,.empire-cloud form button{background:var(--gold);color:var(--ink)}
+.empire-cloud input{display:block;width:100%;padding:9px;box-sizing:border-box;margin:6px 0;border-radius:6px;border:none}
+.empire-cloud small{margin-top:14px}
+.empire-cloud p{overflow-wrap:anywhere;line-height:1.5}
