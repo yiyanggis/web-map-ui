@@ -1,3 +1,4 @@
+import { MailingListButton, MailingListDialog } from "./MailingList.jsx";
 import DonationButton from "./DonationButton.jsx";
 import FollowUs from "./FollowUs.jsx";
 import FeedbackDialog from "./dialogs/FeedbackDialog.jsx";
@@ -16,6 +17,7 @@ function galleryUrl(path) {
 export default function Footer() {
   const { t } = useTranslation();
   return (
+    <>
     <footer className="page-footer">
       <svg className="footer-wave" viewBox="0 0 1200 42" preserveAspectRatio="none" aria-hidden="true">
         <path fill="#6acbc5" d="M0 26Q175 -12 380 19T800 15T1200 21V42H0Z" />
@@ -31,6 +33,7 @@ export default function Footer() {
           <h2>{t("Explore")}</h2>
           <a href={galleryUrl("/")}>{t("Map gallery")}</a>
           <a href={galleryUrl("/games/")}>{t("Our games")}</a>
+          <MailingListButton />
         </nav>
         <nav aria-label="YGIS">
           <h2>YGIS</h2>
@@ -57,5 +60,7 @@ export default function Footer() {
         <a href="#root">{t("Back to top")} <span aria-hidden="true">↑</span></a>
       </div>
     </footer>
+    <MailingListDialog />
+    </>
   );
 }

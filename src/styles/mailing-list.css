@@ -1,0 +1,15 @@
+button.signup-trigger, .page-footer button.signup-trigger {
+  all: unset;
+  cursor: pointer;
+  color: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+button.signup-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.signup-dialog { width: min(480px, 90vw); box-sizing: border-box; border: 0; border-radius: 18px; }
+.signup-dialog::backdrop { background: #10283c99; }
+.signup-dialog > form { display: flex; justify-content: end; }
+.signup-dialog > form button { cursor: pointer; font-size: 1.5rem; width: 44px; height: 44px; }
+.signup-dialog:has(form:not([method=dialog]), iframe) .signup-fallback { display: none; }
+.signup-fallback { display: block; padding: 20px; text-align: center; overflow-wrap: anywhere; }
