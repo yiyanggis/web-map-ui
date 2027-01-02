@@ -130,7 +130,8 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
     observer.observe(host.current);
     let dispose;
     instance.once("load", () => {
-      if (!scene) dispose = setupBackground(instance,setBase,host.current,initialBasemap);
+      if (!scene) dispose = setupBackground(instance,setBase,host.current,
+        import.meta.env.MODE === "standalone" ? "countries" : initialBasemap);
       setMap(instance);
     });
     return () => {
@@ -235,7 +236,7 @@ const MapLibreGameMap = forwardRef(function MapLibreGameMap({
         <button className="ml-reset" type="button" onClick={reset} title={t("Reset map")} aria-label={t("Reset map")}>{resetIcon ?? "⌂"}</button>
         <details className="ml-layers" open={!collapsed}>
           <summary>{t("Layers")}</summary>
-          {base && <select aria-label={t("Layers")} value={base.id} onChange={e=>base.choose(e.target.value)}>
+          {base && import.meta.env.MODE !== "standalone" && <select aria-label={t("Layers")} value={base.id} onChange={e=>base.choose(e.target.value)}>
             <option value="osm">OpenStreetMap</option>
             <option value="countries" disabled={base.failed}>{t("World countries")}</option>
           </select>}

@@ -1,3 +1,19 @@
+.banner .ygis-games-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  color: inherit;
+  font: 700 .94rem/1.2 var(--round);
+  text-decoration: none;
+}
+.banner .ygis-games-link:hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .banner:has(.ygis-games-link) { flex-wrap: wrap; padding-block: 6px; }
+  .banner:has(.ygis-games-link) .banner-controls { flex-wrap: wrap; margin-inline: auto; }
+}
 .banner {
   display: flex;
   justify-content: space-between;

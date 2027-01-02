@@ -29,7 +29,7 @@ export function setupBackground(map, update, host, initial) {
       .catch(() => {
         if (disposed) return;
         failed = true;
-        if (selected === "countries") choose("osm", false);
+        if (selected === "countries" && import.meta.env.MODE !== "standalone") choose("osm", false);
         else update(prev => ({ ...prev, failed }));
       });
   }

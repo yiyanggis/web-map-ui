@@ -17,7 +17,10 @@ export default function Banner({ title, subtitle, image = illustration, alt = ""
       <img className="banner-img" src={image} alt={t(alt)} />
       <div className="banner-controls">
         {showLanguagePicker && <LanguagePicker />}
-        <Account />
+        {import.meta.env.MODE === "standalone" ?
+          <a className="ygis-games-link" href="https://ygismap.com/" target="_blank" rel="noopener noreferrer">
+            {t("More YGIS games")} ↗
+          </a> : <Account />}
       </div>
     </header>
   );
