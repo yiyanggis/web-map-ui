@@ -14,6 +14,7 @@
 .account button:disabled { opacity: .65; }
 .account-dialog .quiet { background: transparent; color: var(--ink); text-decoration: underline; padding-inline: 0; }
 .account-dialog form { display: grid; gap: 12px; }
+.account-dialog select,
 .account-dialog input:not([type=checkbox]) {
   width: 100%;
   display: block;
@@ -29,6 +30,9 @@
 .player-avatar { border-radius: 50%; background: #fff7dc; object-fit: cover; vertical-align: middle; }
 .account .player-avatar { margin-right: 5px; }
 .account-dialog .quiet { display: block; }
+.sign-in-methods { display: flex; gap: 8px; margin-bottom: 12px; }
+.account-dialog .sign-in-methods button { flex: 1; border: 2px solid var(--primary); }
+.account-dialog .sign-in-methods button[aria-pressed=false] { background: transparent; color: var(--ink); }
 .avatar-options { border: 0; padding: 0; margin: 0; min-width: 0; }
 .avatar-options label { display: inline-block; position: relative; cursor: pointer; margin: 5px; }
 .avatar-options label input[type=radio] { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; height: 100%; }

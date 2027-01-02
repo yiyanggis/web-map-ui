@@ -1,4 +1,5 @@
 export { default as GameDiscovery } from "./components/GameDiscovery.jsx";
+export { MailingListButton } from "./components/MailingList.jsx";
 export { default as Banner } from "./components/Banner.jsx";
 export { default as Footer } from "./components/Footer.jsx";
 export { default as GameCard } from "./components/GameCard.jsx";
