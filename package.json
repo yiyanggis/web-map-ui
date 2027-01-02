@@ -20,6 +20,7 @@
     "./empire": "./src/empire.js",
     "./empire.css": "./src/styles/empire.css",
     "./house": "./src/house/index.js",
+    "./photos": "./src/photos/index.js",
     "./map-preferences": "./src/mapPreferences.js"
   },
   "peerDependencies": {

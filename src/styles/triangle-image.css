@@ -1,0 +1,13 @@
+.triangle-image {
+  /* "to top right" always puts the 50% line on the box's diagonal, which is the long side. */
+  --depth: calc(var(--fade) * .5%);
+  --triangle: linear-gradient(to top right,
+    #000 calc(50% - var(--depth)),
+    #000c calc(50% - var(--depth) * .7),
+    #0004 calc(50% - var(--depth) * .3),
+    #0000 50%);
+  display: block;
+  object-fit: cover;
+  -webkit-mask-image: var(--triangle);
+  mask-image: var(--triangle);
+}
